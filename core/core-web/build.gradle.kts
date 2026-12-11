@@ -99,6 +99,8 @@ dependencies {
     testImplementation(libs.lombok)
 
     testAnnotationProcessor(libs.lombok)
+
+    developmentOnly(libs.spring.boot.devtools)
 }
 
 idea {
