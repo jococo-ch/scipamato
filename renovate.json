@@ -29,6 +29,14 @@
                 "org.springframework.boot:**"
             ],
             "separateMinorPatch": true
+        },
+        {
+            "description": "The Kotlin libraries and Gradle plugins share the catalog version kotlin; update them in one PR",
+            "matchPackageNames": [
+                "org.jetbrains.kotlin:**",
+                "org.jetbrains.kotlin.*"
+            ],
+            "groupName": "kotlin"
         }
     ]
 }
