@@ -3,6 +3,7 @@ package ch.difty.scipamato.core
 import ch.difty.scipamato.common.logger
 import ch.difty.scipamato.common.web.AbstractPage
 import ch.difty.scipamato.common.web.component.table.OrderByLinkStyleReplacer
+import ch.difty.scipamato.common.web.config.fixDevToolsSerializer
 import ch.difty.scipamato.core.web.sync.ISyncTask
 import ch.difty.scipamato.core.web.sync.TasksRunnable
 import com.giffing.wicket.spring.boot.starter.app.WicketBootSecuredWebApplication
@@ -35,6 +36,8 @@ open class ScipamatoCoreApplication : WicketBootSecuredWebApplication() {
         componentInstantiationListeners.add(OrderByLinkStyleReplacer())
 
         super.init()
+        // DevTools: fix deserialization of pages after a restart (#200)
+        frameworkSettings.fixDevToolsSerializer()
 
         headerResponseDecorators.add { JavaScriptFilteredIntoFooterHeaderResponse(it, AbstractPage.FOOTER_CONTAINER) }
         registerJasperJrxmlFilesWithPackageResourceGuard()

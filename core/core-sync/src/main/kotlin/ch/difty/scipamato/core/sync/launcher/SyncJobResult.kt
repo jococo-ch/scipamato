@@ -9,7 +9,7 @@ import kotlin.math.min
  * and keeps track of the entire jobs result. If all steps succeed, the jobs
  * result is success. If a single step fails, the entire job fails.
  */
-class SyncJobResult {
+class SyncJobResult : Serializable {
     private val logMessages: MutableList<LogMessage> = ArrayList()
     private var result = JobResult.UNKNOWN
     private var running = false
@@ -80,5 +80,9 @@ class SyncJobResult {
         companion object {
             private const val serialVersionUID = 1L
         }
+    }
+
+    companion object {
+        private const val serialVersionUID = 1L
     }
 }

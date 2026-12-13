@@ -75,4 +75,6 @@ dependencies {
 
     testImplementation(testFixtures(project(":common-wicket")))
     testImplementation(testFixtures(project(":common-persistence-jooq")))
+
+    developmentOnly(libs.spring.boot.devtools)
 }
