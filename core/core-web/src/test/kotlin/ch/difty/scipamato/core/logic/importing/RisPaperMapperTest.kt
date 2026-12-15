@@ -90,6 +90,8 @@ internal class RisPaperMapperTest : FunSpec({
 
     fun mapLines(vararg lines: String): MappedPaper = lines.asSequence().toRisImportResults().map(mapper::map).single()
 
+    fun MappedPaper.findingsFor(tag: String): List<Finding> = findings.filter { it.tag == tag }
+
     test("sets the publication year placeholder if the year is missing") {
         mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").paper.publicationYear shouldBe Paper.NA_PUBL_YEAR
     }
@@ -103,19 +105,19 @@ internal class RisPaperMapperTest : FunSpec({
     context("sets the year placeholder with finding for an invalid year") {
         withData("1499", "2101", "Spring 2020") { py ->
             val mapped = mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "PY  - $py", "ER  - ")
-            mapped.paper.publicationYear to mapped.findings shouldBe
+            mapped.paper.publicationYear to mapped.findingsFor("PY") shouldBe
                 (Paper.NA_PUBL_YEAR to listOf(Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag = "PY", rawValue = py)))
         }
     }
 
     test("sets the location placeholder with finding if the periodical is missing") {
         val mapped = mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "PY  - 2021", "VL  - 12", "ER  - ")
-        mapped.paper.location to mapped.findings shouldBe
+        mapped.paper.location to mapped.findingsFor("JO") shouldBe
             (Paper.NA_STRING to listOf(Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag = "JO", rawValue = "")))
     }
 
     test("reports the year placeholder as finding") {
-        mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").findings shouldBe
+        mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").findingsFor("PY") shouldBe
             listOf(Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag = "PY", rawValue = ""))
     }
 

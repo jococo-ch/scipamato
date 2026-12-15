@@ -26,7 +26,7 @@ class RisPaperMapper(
                 paper.authors = scipamatoAuthors()
                 paper.firstAuthor = authorParserFactory.createParser(paper.authors).firstAuthor
                 paper.publicationYear = validPublicationYear() ?: Paper.NA_PUBL_YEAR
-                paper.location = location()
+                paper.location = location() ?: Paper.NA_STRING
                 paper.originalAbstract = abstr
                 paper.doi = doi
                 paper.pmId = pmId()
@@ -40,7 +40,9 @@ class RisPaperMapper(
             },
             findings = result.problems.map { Finding.Kris(it) } + listOfNotNull(
                 Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, "PY", publicationYear ?: "")
-                    .takeIf { validPublicationYear() == null }
+                    .takeIf { validPublicationYear() == null },
+                Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, "JO", "")
+                    .takeIf { periodicalNameFullFormatJO == null },
             ),
             firstLineNumber = result.firstLineNumber,
             lastLineNumber = result.lastLineNumber,
@@ -56,7 +58,7 @@ class RisPaperMapper(
         }
 
     private fun RisRecord.location(): String? {
-        if (volumeNumber == null) return periodicalNameFullFormatJO
+        if (periodicalNameFullFormatJO == null || volumeNumber == null) return periodicalNameFullFormatJO
         val issuePart = issue?.let { " ($it)" } ?: ""
         val endPagePart = endPage?.let { "-$it" } ?: ""
         return "$periodicalNameFullFormatJO. $publicationYear; $volumeNumber$issuePart: $startPage$endPagePart."
