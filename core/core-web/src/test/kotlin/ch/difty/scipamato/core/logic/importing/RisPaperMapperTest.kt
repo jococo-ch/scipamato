@@ -74,7 +74,7 @@ internal class RisPaperMapperTest : FunSpec({
 
     test("reports a KRis problem as finding with line number and tag") {
         val lines = sequenceOf("TY  - JOUR", "TI  - A title", "XY  - unknown", "AU  - Pace,BS.", "ER  - ")
-        val findings = lines.toRisImportResults().map(mapper::map).single().findings
+        val findings = lines.toRisImportResults().map(mapper::map).single().findings.filterIsInstance<Finding.Kris>()
         findings.map { Triple(it.lineNumber, it.tag, it.rawValue) } shouldBe listOf(Triple(3, "XY", "unknown"))
     }
 

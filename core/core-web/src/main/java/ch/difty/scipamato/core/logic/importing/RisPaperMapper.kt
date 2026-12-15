@@ -33,7 +33,9 @@ class RisPaperMapper(
                 authors.isEmpty() -> SkipReason.NO_AUTHORS
                 else -> null
             },
-            findings = result.problems.map { Finding.Kris(it) },
+            findings = result.problems.map { Finding.Kris(it) } + listOfNotNull(
+                Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, "PY", "").takeIf { publicationYear == null }
+            ),
             firstLineNumber = result.firstLineNumber,
             lastLineNumber = result.lastLineNumber,
         )
