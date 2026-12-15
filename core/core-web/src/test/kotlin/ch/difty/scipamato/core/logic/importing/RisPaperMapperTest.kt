@@ -46,6 +46,11 @@ internal class RisPaperMapperTest : FunSpec({
         roundTrip(paper).location shouldBe paper.location
     }
 
+    test("round trip keeps a structured multi-line abstract") {
+        val abstract = "BACKGROUND: Background.\nMETHODS: Methods.\nRESULTS: Results.\nCONCLUSIONS: Conclusions."
+        roundTrip(newPaper().apply { originalAbstract = abstract }).originalAbstract shouldBe abstract
+    }
+
     context("round trip keeps location variants") {
         withData(
             "Int J Hyg Environ Health. 2021; 219 (4-5): 356-363.",
