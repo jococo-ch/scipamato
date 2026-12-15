@@ -13,7 +13,13 @@ class RisPaperMapper {
             title = result.record.title
             publicationYear = result.record.publicationYear?.toInt()
             with(result.record) {
-                location = "$periodicalNameFullFormatJO. $publicationYear; $volumeNumber ($issue): $startPage-$endPage."
+                location = if (volumeNumber == null) {
+                    periodicalNameFullFormatJO
+                } else {
+                    val issuePart = issue?.let { " ($it)" } ?: ""
+                    val endPagePart = endPage?.let { "-$it" } ?: ""
+                    "$periodicalNameFullFormatJO. $publicationYear; $volumeNumber$issuePart: $startPage$endPagePart."
+                }
             }
             authors = result.record.authors.joinToString(", ", postfix = ".") { author ->
                 author.split(',').joinToString(" ") { it.removeSuffix(".") }
