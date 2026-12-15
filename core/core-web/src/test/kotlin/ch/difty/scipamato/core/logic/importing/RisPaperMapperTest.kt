@@ -14,7 +14,7 @@ internal class RisPaperMapperTest : FunSpec({
     fun roundTrip(paper: Paper): Paper =
         exporter.build(listOf(paper)).lineSequence().toRisImportResults().map(mapper::map).single().paper
 
-    val paper = Paper().apply {
+    fun newPaper() = Paper().apply {
         title = "Sickle cell disease: progress towards combination drug therapy."
         authors = "Pace BS, Starlard-Davenport A, Kutlar A."
         publicationYear = 2021
@@ -22,10 +22,17 @@ internal class RisPaperMapperTest : FunSpec({
     }
 
     test("round trip keeps the title") {
+        val paper = newPaper()
         roundTrip(paper).title shouldBe paper.title
     }
 
     test("round trip keeps the authors") {
+        val paper = newPaper()
         roundTrip(paper).authors shouldBe paper.authors
+    }
+
+    test("round trip keeps authors with multi-word names, Sr, initials and a collective") {
+        val authors = "Bond J, Künzli N, Kutlar Joss M, Probst-Hensch N, D'Agostino RB Sr, Nhung NTT, Some Institute."
+        roundTrip(newPaper().apply { this.authors = authors }).authors shouldBe authors
     }
 })
