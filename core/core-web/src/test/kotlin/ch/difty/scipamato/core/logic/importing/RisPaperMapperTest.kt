@@ -123,6 +123,12 @@ internal class RisPaperMapperTest : FunSpec({
             .paper.location shouldBe "J. 2020; 12: 6."
     }
 
+    context("strips the URL prefix from a DOI") {
+        withData("https://doi.org/10.1111/bjh.17312", "http://dx.doi.org/10.1111/bjh.17312") { doi ->
+            mapLines("TY  - JOUR", "TI  - T", "AU  - A,B.", "DO  - $doi", "ER  - ").paper.doi shouldBe "10.1111/bjh.17312"
+        }
+    }
+
     test("drops an invalid DOI with finding") {
         val mapped = mapLines("TY  - JOUR", "TI  - T", "AU  - A,B.", "DO  - not a doi", "ER  - ")
         mapped.paper.doi to mapped.findingsFor("DO") shouldBe
