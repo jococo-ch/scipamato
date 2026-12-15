@@ -6,7 +6,7 @@ import ch.difty.scipamato.core.entity.Paper
 /**
  * Maps a [RisImportResult] (a RIS record as imported by KRis) to a [MappedPaper].
  */
-class RisPaperMapper {
+class RisPaperMapper(private val pmIdSource: PmIdSource = PmIdSource.NONE) {
 
     fun map(result: RisImportResult): MappedPaper = MappedPaper(
         Paper().apply {

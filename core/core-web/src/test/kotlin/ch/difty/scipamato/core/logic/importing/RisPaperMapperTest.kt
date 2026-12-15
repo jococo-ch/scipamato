@@ -46,6 +46,13 @@ internal class RisPaperMapperTest : FunSpec({
         roundTrip(paper).location shouldBe paper.location
     }
 
+    test("round trip keeps the PMID if taken from ID") {
+        val paper = newPaper().apply { pmId = 33471938 }
+        val ris = exporter.build(listOf(paper))
+        val mapperUsingId = RisPaperMapper(pmIdSource = PmIdSource.ID)
+        ris.lineSequence().toRisImportResults().map(mapperUsingId::map).single().paper.pmId shouldBe 33471938
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
