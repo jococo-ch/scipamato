@@ -39,7 +39,7 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
 
     override fun onInitialize() {
         super.onInitialize()
-        val file = FileUploadField("file")
+        val file = FileUploadField("file").apply { isRequired = true }
         val results = WebMarkupContainer("results").apply { isVisible = false }
         queue(Form<Unit>("form").apply { isMultiPart = true })
         queue(file)
