@@ -20,7 +20,7 @@ class RisPaperMapper(
                 paper.title = title
                 paper.authors = scipamatoAuthors()
                 paper.firstAuthor = authorParserFactory.createParser(paper.authors).firstAuthor
-                paper.publicationYear = publicationYear?.toInt()
+                paper.publicationYear = publicationYear?.toInt() ?: Paper.NA_PUBL_YEAR
                 paper.location = location()
                 paper.originalAbstract = abstr
                 paper.doi = doi
