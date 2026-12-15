@@ -19,6 +19,7 @@ class RisPaperMapper(
             Paper().also { paper ->
                 paper.title = title
                 paper.authors = scipamatoAuthors()
+                paper.firstAuthor = authorParserFactory.createParser(paper.authors).firstAuthor
                 paper.publicationYear = publicationYear?.toInt()
                 paper.location = location()
                 paper.originalAbstract = abstr
