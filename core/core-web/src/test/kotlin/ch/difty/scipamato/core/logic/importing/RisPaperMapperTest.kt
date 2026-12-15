@@ -46,6 +46,10 @@ internal class RisPaperMapperTest : FunSpec({
         roundTrip(paper).location shouldBe paper.location
     }
 
+    test("round trip keeps the DOI") {
+        roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
+    }
+
     test("round trip keeps a structured multi-line abstract") {
         val abstract = "BACKGROUND: Background.\nMETHODS: Methods.\nRESULTS: Results.\nCONCLUSIONS: Conclusions."
         roundTrip(newPaper().apply { originalAbstract = abstract }).originalAbstract shouldBe abstract
