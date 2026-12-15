@@ -41,7 +41,8 @@ internal class PaperListPageInEditModeAsUserTest : PaperListPageTest() {
         var subMenuIndex = 0
         assertTopLevelMenu(menuIndex, position, "Papers")
         assertNestedMenu(menuIndex, subMenuIndex++, position, "Papers")
-        assertNestedMenu(menuIndex, subMenuIndex, position, "Search")
+        assertNestedMenu(menuIndex, subMenuIndex++, position, "Search")
+        assertNestedMenu(menuIndex, subMenuIndex, position, "Import RIS")
         subMenuIndex = 0
         assertTopLevelMenu(++menuIndex, position, "Newsletters")
         assertNestedMenu(menuIndex, subMenuIndex++, position, "Newsletter")

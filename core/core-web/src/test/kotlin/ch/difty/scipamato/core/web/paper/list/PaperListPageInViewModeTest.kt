@@ -24,6 +24,9 @@ internal class PaperListPageInViewModeTest : PaperListPageTest() {
         // Note: Only one menu is open - we're unable to see the other submenu items without clicking.
         assertTopLevelMenu(0, "Left", "Papers")
         assertNestedMenu(0, 0, "Left", "Papers")
+        tester.assertNotExists(
+            "navbar:container:collapse:navLeftListEnclosure:navLeftList:0:component:dropdown-menu:buttons:2:button"
+        )
         assertExternalLink(
             "navbar:container:collapse:navRightListEnclosure:navRightList:0:component",
             "https://github.com/jococo-ch/scipamato/wiki/"
