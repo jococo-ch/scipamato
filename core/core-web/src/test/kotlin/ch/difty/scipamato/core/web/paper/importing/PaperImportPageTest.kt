@@ -4,6 +4,7 @@ import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.importing.MappedPaper
 import ch.difty.scipamato.core.logic.importing.PmIdSource
 import ch.difty.scipamato.core.logic.importing.RisImportService
+import ch.difty.scipamato.core.logic.importing.SkipReason
 import ch.difty.scipamato.core.web.common.BasePageTest
 import ch.difty.scipamato.newFormTesterSameOrigin
 import com.ninjasquad.springmockk.MockkBean
@@ -46,6 +47,27 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
         tester.assertLabel("results:records:1:lines", "22–58")
         tester.assertLabel("results:records:1:title", "Second title")
         verify { risImportServiceMock.analyse(any(), PmIdSource.ID) }
+    }
+
+    private fun analyse(vararg mapped: MappedPaper) {
+        every { risImportServiceMock.analyse(any(), any()) } returns mapped.toList()
+        tester.startPage(makePage())
+        val formTester = tester.newFormTesterSameOrigin("form")
+        formTester.setFile("file", File(java.io.File.createTempFile("import", ".ris").apply { deleteOnExit() }), "text/plain")
+        formTester.submit("analyse")
+    }
+
+    @Test
+    fun analysingAFile_showsWhetherTheRecordIsImportableOrSkipped() {
+        analyse(
+            MappedPaper(Paper().apply { title = "T" }),
+            MappedPaper(Paper(), skipReason = SkipReason.NO_TITLE),
+            MappedPaper(Paper().apply { title = "T" }, skipReason = SkipReason.NO_AUTHORS),
+        )
+        tester.assertLabel("results:records:0:status", "importable")
+        tester.assertLabel("results:records:1:status", "skipped: no title")
+        tester.assertLabel("results:records:2:status", "skipped: no authors")
+        verify { risImportServiceMock.analyse(any(), PmIdSource.NONE) }
     }
 
     override fun assertSpecificComponents() {
