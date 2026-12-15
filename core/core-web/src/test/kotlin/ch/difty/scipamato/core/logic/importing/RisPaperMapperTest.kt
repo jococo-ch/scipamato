@@ -88,6 +88,12 @@ internal class RisPaperMapperTest : FunSpec({
         roundTrip(newPaper()).firstAuthor shouldBe "Pace"
     }
 
+    fun mapLines(vararg lines: String): MappedPaper = lines.asSequence().toRisImportResults().map(mapper::map).single()
+
+    test("sets the publication year placeholder if the year is missing") {
+        mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").paper.publicationYear shouldBe Paper.NA_PUBL_YEAR
+    }
+
     test("sets the goals to n.a. as for a new paper") {
         roundTrip(newPaper()).goals shouldBe Paper.NA_STRING
     }
