@@ -9,12 +9,12 @@ import ch.difty.scipamato.core.logic.importing.SkipReason
 import ch.difty.scipamato.core.web.common.BasePage
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapButton
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.Buttons
+import de.agilecoders.wicket.extensions.markup.html.bootstrap.form.select.BootstrapSelect
 import org.apache.wicket.authroles.authorization.strategies.role.annotations.AuthorizeInstantiation
 import org.apache.wicket.markup.html.WebMarkupContainer
 import org.apache.wicket.markup.html.basic.Label
 import org.apache.wicket.markup.html.form.EnumChoiceRenderer
 import org.apache.wicket.markup.html.form.Form
-import org.apache.wicket.markup.html.form.RadioChoice
 import org.apache.wicket.markup.html.form.upload.FileUploadField
 import org.apache.wicket.markup.html.list.ListItem
 import org.apache.wicket.markup.html.list.ListView
@@ -43,7 +43,7 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         val results = WebMarkupContainer("results").apply { isVisible = false }
         queue(Form<Unit>("form").apply { isMultiPart = true })
         queue(file)
-        queue(RadioChoice("pmIdSource", pmIdSource, PmIdSource.entries, EnumChoiceRenderer(this)))
+        queue(BootstrapSelect("pmIdSource", pmIdSource, PmIdSource.entries, EnumChoiceRenderer(this)))
         queue(object : BootstrapButton(
             "analyse", StringResourceModel("button.analyse.label", this, null), Buttons.Type.Primary
         ) {
