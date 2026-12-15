@@ -30,7 +30,7 @@ class RisPaperMapper(
                 paper.publicationYear = validPublicationYear() ?: Paper.NA_PUBL_YEAR
                 paper.location = location() ?: Paper.NA_STRING
                 paper.originalAbstract = abstr
-                paper.doi = doi
+                paper.doi = validDoi()
                 paper.pmId = pmId()
                 paper.goals = Paper.NA_STRING
                 paper.resultExposureRange = "μg/m3"
@@ -45,6 +45,8 @@ class RisPaperMapper(
                     .takeIf { validPublicationYear() == null },
                 Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, "JO", "")
                     .takeIf { periodicalNameFullFormatJO == null },
+                doi?.let { Finding.Mapping(Finding.Mapping.Kind.INVALID, "DO", it) }
+                    ?.takeIf { validDoi() == null },
             ),
             firstLineNumber = result.firstLineNumber,
             lastLineNumber = result.lastLineNumber,
@@ -53,6 +55,9 @@ class RisPaperMapper(
 
     private fun RisRecord.validPublicationYear(): Int? =
         publicationYear?.take(YEAR_DIGITS)?.toIntOrNull()?.takeIf { it in Paper.NA_PUBL_YEAR..MAX_PUBLICATION_YEAR }
+
+    private fun RisRecord.validDoi(): String? =
+        doi?.takeIf { validator.validateValue(Paper::class.java, Paper.PaperFields.DOI.fieldName, it).isEmpty() }
 
     private fun RisRecord.scipamatoAuthors(): String =
         authors.joinToString(", ", postfix = ".") { author ->
