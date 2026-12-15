@@ -55,4 +55,7 @@ data class MappedPaper(val paper: Paper, val skipReason: SkipReason? = null)
 enum class SkipReason {
     /** The record has no title. */
     NO_TITLE,
+
+    /** The record has no authors. */
+    NO_AUTHORS,
 }
