@@ -12,6 +12,9 @@ class RisPaperMapper {
         Paper().apply {
             title = result.record.title
             publicationYear = result.record.publicationYear?.toInt()
+            with(result.record) {
+                location = "$periodicalNameFullFormatJO. $publicationYear; $volumeNumber ($issue): $startPage-$endPage."
+            }
             authors = result.record.authors.joinToString(", ", postfix = ".") { author ->
                 author.split(',').joinToString(" ") { it.removeSuffix(".") }
             }
