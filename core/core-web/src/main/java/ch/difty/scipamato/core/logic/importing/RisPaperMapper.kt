@@ -56,6 +56,8 @@ data class MappedPaper(
     val paper: Paper,
     val skipReason: SkipReason? = null,
     val findings: List<Finding> = emptyList(),
+    val firstLineNumber: Int = 0,
+    val lastLineNumber: Int = 0,
 )
 
 /**

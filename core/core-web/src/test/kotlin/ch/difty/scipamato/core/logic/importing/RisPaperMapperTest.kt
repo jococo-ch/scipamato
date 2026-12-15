@@ -75,6 +75,12 @@ internal class RisPaperMapperTest : FunSpec({
         findings.map { Triple(it.lineNumber, it.tag, it.rawValue) } shouldBe listOf(Triple(3, "XY", "unknown"))
     }
 
+    test("keeps the line range of the record") {
+        val lines = sequenceOf("TY  - JOUR", "TI  - first", "AU  - A,B.", "ER  - ", "", "TY  - JOUR", "TI  - second", "ER  - ")
+        val mapped = lines.toRisImportResults().map(mapper::map).toList()
+        mapped.map { it.firstLineNumber..it.lastLineNumber } shouldBe listOf(1..4, 6..8)
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
