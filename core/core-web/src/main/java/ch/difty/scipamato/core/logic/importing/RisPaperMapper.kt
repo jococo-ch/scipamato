@@ -8,7 +8,7 @@ import ch.difty.scipamato.core.entity.Paper
  */
 class RisPaperMapper {
 
-    fun map(result: RisImportResult): MappedPaper = MappedPaper(Paper())
+    fun map(result: RisImportResult): MappedPaper = MappedPaper(Paper().apply { title = result.record.title })
 }
 
 /**
