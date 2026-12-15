@@ -14,7 +14,7 @@ import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapButton
 import io.mockk.every
 import io.mockk.verify
 import org.apache.wicket.markup.html.form.Form
-import org.apache.wicket.markup.html.form.RadioChoice
+import de.agilecoders.wicket.extensions.markup.html.bootstrap.form.select.BootstrapSelect
 import org.apache.wicket.markup.html.form.upload.FileUploadField
 import org.apache.wicket.request.mapper.parameter.PageParameters
 import org.junit.jupiter.api.Test
@@ -101,7 +101,7 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     override fun assertSpecificComponents() {
         tester.assertComponent("form", Form::class.java)
         tester.assertComponent("form:file", FileUploadField::class.java)
-        tester.assertComponent("form:pmIdSource", RadioChoice::class.java)
+        tester.assertComponent("form:pmIdSource", BootstrapSelect::class.java)
         tester.assertComponent("form:analyse", BootstrapButton::class.java)
         tester.assertInvisible("results")
     }
