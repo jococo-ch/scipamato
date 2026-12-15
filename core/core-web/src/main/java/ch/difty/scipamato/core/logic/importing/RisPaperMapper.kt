@@ -8,7 +8,14 @@ import ch.difty.scipamato.core.entity.Paper
  */
 class RisPaperMapper {
 
-    fun map(result: RisImportResult): MappedPaper = MappedPaper(Paper().apply { title = result.record.title })
+    fun map(result: RisImportResult): MappedPaper = MappedPaper(
+        Paper().apply {
+            title = result.record.title
+            authors = result.record.authors.joinToString(", ", postfix = ".") {
+                it.removeSuffix(".").replace(',', ' ')
+            }
+        }
+    )
 }
 
 /**
