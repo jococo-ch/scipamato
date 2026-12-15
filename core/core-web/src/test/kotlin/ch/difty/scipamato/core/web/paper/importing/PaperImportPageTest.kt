@@ -90,6 +90,14 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
         tester.assertLabel("results:records:0:findings:2:finding", "DO: invalid, dropped – &#039;not a doi&#039;")
     }
 
+    @Test
+    fun analysingWithoutFile_asksForAFile() {
+        tester.startPage(makePage())
+        tester.newFormTesterSameOrigin("form").submit("analyse")
+        tester.assertErrorMessages("Please choose a RIS file.")
+        tester.assertInvisible("results")
+    }
+
     override fun assertSpecificComponents() {
         tester.assertComponent("form", Form::class.java)
         tester.assertComponent("form:file", FileUploadField::class.java)
