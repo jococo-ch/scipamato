@@ -35,4 +35,8 @@ internal class RisPaperMapperTest : FunSpec({
         val authors = "Bond J, Künzli N, Kutlar Joss M, Probst-Hensch N, D'Agostino RB Sr, Nhung NTT, Some Institute."
         roundTrip(newPaper().apply { this.authors = authors }).authors shouldBe authors
     }
+
+    test("round trip keeps the publication year") {
+        roundTrip(newPaper()).publicationYear shouldBe 2021
+    }
 })
