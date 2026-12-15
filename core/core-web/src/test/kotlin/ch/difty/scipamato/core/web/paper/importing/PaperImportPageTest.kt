@@ -1,13 +1,21 @@
 package ch.difty.scipamato.core.web.paper.importing
 
+import ch.difty.scipamato.core.entity.Paper
+import ch.difty.scipamato.core.logic.importing.MappedPaper
+import ch.difty.scipamato.core.logic.importing.PmIdSource
 import ch.difty.scipamato.core.logic.importing.RisImportService
 import ch.difty.scipamato.core.web.common.BasePageTest
+import ch.difty.scipamato.newFormTesterSameOrigin
 import com.ninjasquad.springmockk.MockkBean
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapButton
+import io.mockk.every
+import io.mockk.verify
 import org.apache.wicket.markup.html.form.Form
 import org.apache.wicket.markup.html.form.RadioChoice
 import org.apache.wicket.markup.html.form.upload.FileUploadField
 import org.apache.wicket.request.mapper.parameter.PageParameters
+import org.junit.jupiter.api.Test
+import org.apache.wicket.util.file.File
 
 internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
 
@@ -18,6 +26,27 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
 
     override val pageClass: Class<PaperImportPage>
         get() = PaperImportPage::class.java
+
+    @Test
+    fun analysingAFile_showsOneRowPerRecord() {
+        every { risImportServiceMock.analyse(any(), PmIdSource.ID) } returns listOf(
+            MappedPaper(Paper().apply { title = "First title" }, firstLineNumber = 1, lastLineNumber = 20),
+            MappedPaper(Paper().apply { title = "Second title" }, firstLineNumber = 22, lastLineNumber = 58),
+        )
+        tester.startPage(makePage())
+
+        val formTester = tester.newFormTesterSameOrigin("form")
+        formTester.setFile("file", File(java.io.File.createTempFile("import", ".ris").apply { deleteOnExit() }), "text/plain")
+        formTester.select("pmIdSource", PmIdSource.ID.ordinal)
+        formTester.submit("analyse")
+
+        tester.assertVisible("results")
+        tester.assertLabel("results:records:0:lines", "1–20")
+        tester.assertLabel("results:records:0:title", "First title")
+        tester.assertLabel("results:records:1:lines", "22–58")
+        tester.assertLabel("results:records:1:title", "Second title")
+        verify { risImportServiceMock.analyse(any(), PmIdSource.ID) }
+    }
 
     override fun assertSpecificComponents() {
         tester.assertComponent("form", Form::class.java)
