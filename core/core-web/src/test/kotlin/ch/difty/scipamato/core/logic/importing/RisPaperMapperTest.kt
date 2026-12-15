@@ -156,6 +156,13 @@ internal class RisPaperMapperTest : FunSpec({
             (null to listOf(Finding.Mapping(Finding.Mapping.Kind.INVALID, tag = "AN", rawValue = "WOS:000123")))
     }
 
+    test("keeps tags not mapped to a paper field in intern") {
+        mapLines(
+            "TY  - JOUR", "TI  - T", "AU  - A,B.", "PY  - 2021", "JO  - J",
+            "UR  - https://example.org", "N1  - A note", "KW  - air", "KW  - pollution", "ER  - ",
+        ).paper.intern shouldBe "KW  - air\nKW  - pollution\nN1  - A note\nUR  - https://example.org"
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
