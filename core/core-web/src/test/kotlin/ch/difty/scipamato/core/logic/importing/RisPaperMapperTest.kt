@@ -108,6 +108,12 @@ internal class RisPaperMapperTest : FunSpec({
         }
     }
 
+    test("sets the location placeholder with finding if the periodical is missing") {
+        val mapped = mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "PY  - 2021", "VL  - 12", "ER  - ")
+        mapped.paper.location to mapped.findings shouldBe
+            (Paper.NA_STRING to listOf(Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag = "JO", rawValue = "")))
+    }
+
     test("reports the year placeholder as finding") {
         mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").findings shouldBe
             listOf(Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag = "PY", rawValue = ""))
