@@ -24,4 +24,8 @@ internal class RisPaperMapperTest : FunSpec({
     test("round trip keeps the title") {
         roundTrip(paper).title shouldBe paper.title
     }
+
+    test("round trip keeps the authors") {
+        roundTrip(paper).authors shouldBe paper.authors
+    }
 })
