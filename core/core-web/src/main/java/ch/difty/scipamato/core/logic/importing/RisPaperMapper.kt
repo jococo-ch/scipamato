@@ -11,8 +11,8 @@ class RisPaperMapper {
     fun map(result: RisImportResult): MappedPaper = MappedPaper(
         Paper().apply {
             title = result.record.title
-            authors = result.record.authors.joinToString(", ", postfix = ".") {
-                it.removeSuffix(".").replace(',', ' ')
+            authors = result.record.authors.joinToString(", ", postfix = ".") { author ->
+                author.split(',').joinToString(" ") { it.removeSuffix(".") }
             }
         }
     )
