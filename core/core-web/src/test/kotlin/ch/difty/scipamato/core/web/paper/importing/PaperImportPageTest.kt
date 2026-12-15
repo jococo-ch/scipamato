@@ -1,6 +1,8 @@
 package ch.difty.scipamato.core.web.paper.importing
 
+import ch.difty.kris.RisImportProblem
 import ch.difty.scipamato.core.entity.Paper
+import ch.difty.scipamato.core.logic.importing.Finding
 import ch.difty.scipamato.core.logic.importing.MappedPaper
 import ch.difty.scipamato.core.logic.importing.PmIdSource
 import ch.difty.scipamato.core.logic.importing.RisImportService
@@ -68,6 +70,24 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
         tester.assertLabel("results:records:1:status", "skipped: no title")
         tester.assertLabel("results:records:2:status", "skipped: no authors")
         verify { risImportServiceMock.analyse(any(), PmIdSource.NONE) }
+    }
+
+    @Test
+    fun analysingAFile_showsTheFindingsOfARecord() {
+        val unknownTag = RisImportProblem(RisImportProblem.Kind.UNKNOWN_TAG, 3, "XY", "unknown", "message")
+        analyse(
+            MappedPaper(
+                Paper().apply { title = "T" },
+                findings = listOf(
+                    Finding.Kris(unknownTag),
+                    Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, "PY", ""),
+                    Finding.Mapping(Finding.Mapping.Kind.INVALID, "DO", "not a doi"),
+                ),
+            ),
+        )
+        tester.assertLabel("results:records:0:findings:0:finding", "Line 3 – XY: unknown tag – &#039;unknown&#039;")
+        tester.assertLabel("results:records:0:findings:1:finding", "PY: missing or invalid, placeholder set")
+        tester.assertLabel("results:records:0:findings:2:finding", "DO: invalid, dropped – &#039;not a doi&#039;")
     }
 
     override fun assertSpecificComponents() {
