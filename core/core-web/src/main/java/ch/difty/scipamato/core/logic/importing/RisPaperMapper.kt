@@ -21,7 +21,11 @@ class RisPaperMapper(private val pmIdSource: PmIdSource = PmIdSource.NONE) {
                 paper.doi = doi
                 paper.pmId = pmId()
             },
-            skipReason = if (title.isNullOrBlank()) SkipReason.NO_TITLE else null,
+            skipReason = when {
+                title.isNullOrBlank() -> SkipReason.NO_TITLE
+                authors.isEmpty() -> SkipReason.NO_AUTHORS
+                else -> null
+            },
         )
     }
 
