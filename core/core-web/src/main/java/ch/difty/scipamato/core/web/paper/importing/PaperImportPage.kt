@@ -1,19 +1,27 @@
 package ch.difty.scipamato.core.web.paper.importing
 
 import ch.difty.scipamato.core.auth.Roles
+import ch.difty.scipamato.core.logic.importing.MappedPaper
 import ch.difty.scipamato.core.logic.importing.PmIdSource
+import ch.difty.scipamato.core.logic.importing.RisImportService
 import ch.difty.scipamato.core.web.common.BasePage
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapButton
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.Buttons
 import org.apache.wicket.authroles.authorization.strategies.role.annotations.AuthorizeInstantiation
 import org.apache.wicket.markup.html.WebMarkupContainer
+import org.apache.wicket.markup.html.basic.Label
 import org.apache.wicket.markup.html.form.EnumChoiceRenderer
 import org.apache.wicket.markup.html.form.Form
 import org.apache.wicket.markup.html.form.RadioChoice
 import org.apache.wicket.markup.html.form.upload.FileUploadField
+import org.apache.wicket.markup.html.list.ListItem
+import org.apache.wicket.markup.html.list.ListView
 import org.apache.wicket.model.Model
 import org.apache.wicket.model.StringResourceModel
+import org.apache.wicket.model.util.ListModel
 import org.apache.wicket.request.mapper.parameter.PageParameters
+import org.apache.wicket.spring.injection.annot.SpringBean
+import java.io.Serializable
 
 /**
  * Imports papers from a RIS file.
@@ -21,16 +29,47 @@ import org.apache.wicket.request.mapper.parameter.PageParameters
 @AuthorizeInstantiation(Roles.USER, Roles.ADMIN)
 class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
 
+    @SpringBean
+    private lateinit var risImportService: RisImportService
+
+    private val rows = ListModel<ImportRow>(mutableListOf())
+    private val pmIdSource = Model.of(PmIdSource.NONE)
+
     override fun onInitialize() {
         super.onInitialize()
+        val file = FileUploadField("file")
+        val results = WebMarkupContainer("results").apply { isVisible = false }
         queue(Form<Unit>("form").apply { isMultiPart = true })
-        queue(FileUploadField("file"))
-        queue(
-            RadioChoice("pmIdSource", Model.of(PmIdSource.NONE), PmIdSource.entries, EnumChoiceRenderer(this))
-        )
-        queue(BootstrapButton("analyse", StringResourceModel("button.analyse.label", this, null), Buttons.Type.Primary))
-        queue(WebMarkupContainer("results").apply { isVisible = false })
+        queue(file)
+        queue(RadioChoice("pmIdSource", pmIdSource, PmIdSource.entries, EnumChoiceRenderer(this)))
+        queue(object : BootstrapButton(
+            "analyse", StringResourceModel("button.analyse.label", this, null), Buttons.Type.Primary
+        ) {
+            override fun onSubmit() {
+                val upload = file.fileUpload ?: return
+                rows.setObject(upload.inputStream.use { risImportService.analyse(it, pmIdSource.getObject()) }.map(::ImportRow))
+                results.isVisible = true
+            }
+        })
+        queue(results)
+        queue(object : ListView<ImportRow>("records", rows) {
+            override fun populateItem(item: ListItem<ImportRow>) {
+                item.add(Label("lines", item.modelObject.lines))
+                item.add(Label("title", item.modelObject.title))
+            }
+        })
     }
+
+    companion object {
+        private const val serialVersionUID = 1L
+    }
+}
+
+/**
+ * One analysed RIS record as shown on the [PaperImportPage].
+ */
+data class ImportRow(val lines: String, val title: String?) : Serializable {
+    constructor(mapped: MappedPaper) : this("${mapped.firstLineNumber}–${mapped.lastLineNumber}", mapped.paper.title)
 
     companion object {
         private const val serialVersionUID = 1L

@@ -15,7 +15,22 @@
                 </div>
                 <button wicket:id="analyse"></button>
             </form>
-            <div wicket:id="results"></div>
+            <div wicket:id="results" class="mt-3">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th><wicket:message key="column.lines"/></th>
+                            <th><wicket:message key="column.title"/></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr wicket:id="records">
+                            <td wicket:id="lines"></td>
+                            <td wicket:id="title"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </wicket:extend>
 </body>
