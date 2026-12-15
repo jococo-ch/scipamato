@@ -49,6 +49,8 @@ class RisPaperMapper(
                     .takeIf { periodicalNameFullFormatJO == null },
                 doi?.let { Finding.Mapping(Finding.Mapping.Kind.INVALID, "DO", it) }
                     ?.takeIf { validDoi() == null },
+                rawPmId()?.let { Finding.Mapping(Finding.Mapping.Kind.INVALID, pmIdSource.name, it) }
+                    ?.takeIf { pmId() == null },
             ),
             firstLineNumber = result.firstLineNumber,
             lastLineNumber = result.lastLineNumber,
@@ -75,10 +77,12 @@ class RisPaperMapper(
         return "$periodicalNameFullFormatJO. $year; $volumeNumber$issuePart: $startPage$endPagePart."
     }
 
-    private fun RisRecord.pmId(): Int? = when (pmIdSource) {
+    private fun RisRecord.pmId(): Int? = rawPmId()?.toIntOrNull()
+
+    private fun RisRecord.rawPmId(): String? = when (pmIdSource) {
         PmIdSource.NONE -> null
-        PmIdSource.AN -> accessionNumber?.toInt()
-        PmIdSource.ID -> referenceId?.toInt()
+        PmIdSource.AN -> accessionNumber
+        PmIdSource.ID -> referenceId
     }
 }
 
