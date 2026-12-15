@@ -12,6 +12,7 @@ class RisPaperMapper {
         Paper().apply {
             title = result.record.title
             publicationYear = result.record.publicationYear?.toInt()
+            originalAbstract = result.record.abstr
             with(result.record) {
                 location = if (volumeNumber == null) {
                     periodicalNameFullFormatJO
