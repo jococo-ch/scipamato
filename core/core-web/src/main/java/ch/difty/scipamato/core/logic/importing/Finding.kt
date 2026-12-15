@@ -26,6 +26,9 @@ sealed interface Finding {
         enum class Kind {
             /** The value is missing or invalid, a placeholder was set instead. */
             PLACEHOLDER,
+
+            /** The value is invalid for SciPaMaTo and was dropped. */
+            INVALID,
         }
     }
 }

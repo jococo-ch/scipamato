@@ -4,6 +4,7 @@ import ch.difty.kris.RisImportResult
 import ch.difty.kris.domain.RisRecord
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
+import jakarta.validation.Validator
 
 private const val YEAR_DIGITS = 4
 
@@ -16,6 +17,7 @@ private const val MAX_PUBLICATION_YEAR = 2100
  */
 class RisPaperMapper(
     private val authorParserFactory: AuthorParserFactory,
+    private val validator: Validator,
     private val pmIdSource: PmIdSource = PmIdSource.NONE,
 ) {
 

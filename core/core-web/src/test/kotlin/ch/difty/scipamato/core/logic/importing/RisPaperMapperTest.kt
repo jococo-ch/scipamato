@@ -8,12 +8,14 @@ import ch.difty.scipamato.core.logic.parsing.AuthorParserStrategy
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.shouldBe
+import jakarta.validation.Validation
 
 internal class RisPaperMapperTest : FunSpec({
 
     val exporter = DefaultRisAdapter(dbName = "scipamato", internalUrl = null, publicUrl = null)
     val authorParserFactory = AuthorParserFactory.create(AuthorParserStrategy.PUBMED)
-    val mapper = RisPaperMapper(authorParserFactory)
+    val validator = Validation.buildDefaultValidatorFactory().validator
+    val mapper = RisPaperMapper(authorParserFactory, validator)
 
     fun roundTrip(paper: Paper): Paper =
         exporter.build(listOf(paper)).lineSequence().toRisImportResults().map(mapper::map).single().paper
@@ -52,13 +54,13 @@ internal class RisPaperMapperTest : FunSpec({
     test("round trip keeps the PMID if taken from ID") {
         val paper = newPaper().apply { pmId = 33471938 }
         val ris = exporter.build(listOf(paper))
-        val mapperUsingId = RisPaperMapper(authorParserFactory, pmIdSource = PmIdSource.ID)
+        val mapperUsingId = RisPaperMapper(authorParserFactory, validator, pmIdSource = PmIdSource.ID)
         ris.lineSequence().toRisImportResults().map(mapperUsingId::map).single().paper.pmId shouldBe 33471938
     }
 
     test("takes the PMID from AN if so configured") {
         val lines = sequenceOf("TY  - JOUR", "AN  - 33471938", "ID  - 42", "ER  - ")
-        val mapperUsingAn = RisPaperMapper(authorParserFactory, pmIdSource = PmIdSource.AN)
+        val mapperUsingAn = RisPaperMapper(authorParserFactory, validator, pmIdSource = PmIdSource.AN)
         lines.toRisImportResults().map(mapperUsingAn::map).single().paper.pmId shouldBe 33471938
     }
 
@@ -119,6 +121,12 @@ internal class RisPaperMapperTest : FunSpec({
     test("uses the parsed publication year in the location") {
         mapLines("TY  - JOUR", "TI  - T", "AU  - A,B.", "PY  - 2020///", "JO  - J", "VL  - 12", "SP  - 6", "ER  - ")
             .paper.location shouldBe "J. 2020; 12: 6."
+    }
+
+    test("drops an invalid DOI with finding") {
+        val mapped = mapLines("TY  - JOUR", "TI  - T", "AU  - A,B.", "DO  - not a doi", "ER  - ")
+        mapped.paper.doi to mapped.findingsFor("DO") shouldBe
+            (null to listOf(Finding.Mapping(Finding.Mapping.Kind.INVALID, tag = "DO", rawValue = "not a doi")))
     }
 
     test("reports the year placeholder as finding") {
