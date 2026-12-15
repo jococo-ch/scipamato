@@ -85,6 +85,10 @@ internal class RisPaperMapperTest : FunSpec({
         roundTrip(newPaper()).goals shouldBe Paper.NA_STRING
     }
 
+    test("sets the result exposure range as for a new paper") {
+        roundTrip(newPaper()).resultExposureRange shouldBe "μg/m3"
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
