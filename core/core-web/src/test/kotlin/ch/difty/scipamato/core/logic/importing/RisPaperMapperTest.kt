@@ -3,6 +3,7 @@ package ch.difty.scipamato.core.logic.importing
 import ch.difty.kris.toRisImportResults
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.exporting.DefaultRisAdapter
+import ch.difty.scipamato.core.logic.exporting.DistillerSrRisAdapter
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 import ch.difty.scipamato.core.logic.parsing.AuthorParserStrategy
 import io.kotest.core.spec.style.FunSpec
@@ -188,6 +189,13 @@ internal class RisPaperMapperTest : FunSpec({
             paper.originalAbstract!!.lines().map { it.substringBefore(':') } shouldBe
                 listOf("OBJECTIVE", "METHODS", "RESULTS", "CONCLUSION")
         }
+    }
+
+    test("round trip with the DistillerSR export keeps the location") {
+        val distillerSrExporter = DistillerSrRisAdapter(dbName = "scipamato", internalUrl = null, publicUrl = null)
+        val paper = newPaper()
+        val ris = distillerSrExporter.build(listOf(paper))
+        ris.lineSequence().toRisImportResults().map(mapper::map).single().paper.location shouldBe paper.location
     }
 
     test("round trip keeps the DOI") {
