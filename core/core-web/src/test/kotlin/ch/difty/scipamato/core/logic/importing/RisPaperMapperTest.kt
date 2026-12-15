@@ -39,4 +39,9 @@ internal class RisPaperMapperTest : FunSpec({
     test("round trip keeps the publication year") {
         roundTrip(newPaper()).publicationYear shouldBe 2021
     }
+
+    test("round trip keeps the location") {
+        val paper = newPaper()
+        roundTrip(paper).location shouldBe paper.location
+    }
 })
