@@ -1,6 +1,7 @@
 package ch.difty.scipamato.core.web.paper.importing
 
 import ch.difty.scipamato.core.auth.Roles
+import ch.difty.scipamato.core.logic.importing.Finding
 import ch.difty.scipamato.core.logic.importing.MappedPaper
 import ch.difty.scipamato.core.logic.importing.PmIdSource
 import ch.difty.scipamato.core.logic.importing.RisImportService
@@ -59,9 +60,20 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 item.add(Label("title", item.modelObject.title))
                 val statusKey = "status.${item.modelObject.skipReason?.name ?: "IMPORTABLE"}"
                 item.add(Label("status", StringResourceModel(statusKey, this@PaperImportPage, null)))
+                item.add(object : ListView<FindingRow>("findings", item.modelObject.findings) {
+                    override fun populateItem(findingItem: ListItem<FindingRow>) {
+                        findingItem.add(Label("finding", findingItem.modelObject.text()))
+                    }
+                })
             }
         })
     }
+
+    private fun FindingRow.text(): String = listOfNotNull(
+        lineNumber?.let { "${getString("finding.line")} $it" },
+        "$tag: ${getString("finding.kind.$kind")}",
+        rawValue.takeIf { it.isNotEmpty() }?.let { "'$it'" },
+    ).joinToString(" – ")
 
     companion object {
         private const val serialVersionUID = 1L
@@ -71,9 +83,36 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
 /**
  * One analysed RIS record as shown on the [PaperImportPage].
  */
-data class ImportRow(val lines: String, val title: String?, val skipReason: SkipReason?) : Serializable {
+data class ImportRow(
+    val lines: String,
+    val title: String?,
+    val skipReason: SkipReason?,
+    val findings: List<FindingRow>,
+) : Serializable {
     constructor(mapped: MappedPaper) : this(
-        "${mapped.firstLineNumber}–${mapped.lastLineNumber}", mapped.paper.title, mapped.skipReason
+        "${mapped.firstLineNumber}–${mapped.lastLineNumber}",
+        mapped.paper.title,
+        mapped.skipReason,
+        mapped.findings.map(::FindingRow),
+    )
+
+    companion object {
+        private const val serialVersionUID = 1L
+    }
+}
+
+/**
+ * One [Finding] of an analysed RIS record as shown on the [PaperImportPage], the [kind] as name of the enum.
+ */
+data class FindingRow(val lineNumber: Int?, val tag: String, val kind: String, val rawValue: String) : Serializable {
+    constructor(finding: Finding) : this(
+        finding.lineNumber,
+        finding.tag,
+        when (finding) {
+            is Finding.Kris -> finding.problem.kind.name
+            is Finding.Mapping -> finding.kind.name
+        },
+        finding.rawValue,
     )
 
     companion object {

@@ -22,6 +22,7 @@
                             <th><wicket:message key="column.lines"/></th>
                             <th><wicket:message key="column.title"/></th>
                             <th><wicket:message key="column.status"/></th>
+                            <th><wicket:message key="column.findings"/></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -29,6 +30,11 @@
                             <td wicket:id="lines"></td>
                             <td wicket:id="title"></td>
                             <td wicket:id="status"></td>
+                            <td>
+                                <ul class="list-unstyled mb-0">
+                                    <li wicket:id="findings"><span wicket:id="finding"></span></li>
+                                </ul>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
