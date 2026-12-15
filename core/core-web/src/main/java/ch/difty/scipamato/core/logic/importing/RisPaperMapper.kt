@@ -3,6 +3,7 @@ package ch.difty.scipamato.core.logic.importing
 import ch.difty.kris.RisImportResult
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisTag
+import ch.difty.kris.domain.RisType
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 import jakarta.validation.Validator
@@ -15,7 +16,7 @@ private const val MAX_PUBLICATION_YEAR = 2100
 private val doiUrlPrefix = Regex("^https?://(dx\\.)?doi\\.org/")
 
 private val mappedTags = setOf(
-    RisTag.TY, RisTag.TI, RisTag.AU, RisTag.PY, RisTag.JO, RisTag.VL, RisTag.IS, RisTag.SP, RisTag.EP, RisTag.AB, RisTag.DO,
+    RisTag.TI, RisTag.AU, RisTag.PY, RisTag.JO, RisTag.VL, RisTag.IS, RisTag.SP, RisTag.EP, RisTag.AB, RisTag.DO,
 )
 
 /**
@@ -54,7 +55,7 @@ class RisPaperMapper(
 
     private fun RisRecord.unmappedTagLines(): String? =
         tagValues()
-            .filterKeys { it !in mappedTags && it.name != pmIdSource.name }
+            .filter { (tag, value) -> tag !in mappedTags && tag.name != pmIdSource.name && value != RisType.JOUR }
             .flatMap { (tag, value) -> (value as? List<*> ?: listOf(value)).map { "$tag  - $it" } }
             .joinToString("\n")
             .ifEmpty { null }
