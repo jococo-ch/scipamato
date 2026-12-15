@@ -3,6 +3,8 @@ package ch.difty.scipamato.core.logic.importing
 import ch.difty.kris.toRisImportResults
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.exporting.DefaultRisAdapter
+import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
+import ch.difty.scipamato.core.logic.parsing.AuthorParserStrategy
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.shouldBe
@@ -10,7 +12,8 @@ import io.kotest.matchers.shouldBe
 internal class RisPaperMapperTest : FunSpec({
 
     val exporter = DefaultRisAdapter(dbName = "scipamato", internalUrl = null, publicUrl = null)
-    val mapper = RisPaperMapper()
+    val authorParserFactory = AuthorParserFactory.create(AuthorParserStrategy.PUBMED)
+    val mapper = RisPaperMapper(authorParserFactory)
 
     fun roundTrip(paper: Paper): Paper =
         exporter.build(listOf(paper)).lineSequence().toRisImportResults().map(mapper::map).single().paper
@@ -49,13 +52,13 @@ internal class RisPaperMapperTest : FunSpec({
     test("round trip keeps the PMID if taken from ID") {
         val paper = newPaper().apply { pmId = 33471938 }
         val ris = exporter.build(listOf(paper))
-        val mapperUsingId = RisPaperMapper(pmIdSource = PmIdSource.ID)
+        val mapperUsingId = RisPaperMapper(authorParserFactory, pmIdSource = PmIdSource.ID)
         ris.lineSequence().toRisImportResults().map(mapperUsingId::map).single().paper.pmId shouldBe 33471938
     }
 
     test("takes the PMID from AN if so configured") {
         val lines = sequenceOf("TY  - JOUR", "AN  - 33471938", "ID  - 42", "ER  - ")
-        val mapperUsingAn = RisPaperMapper(pmIdSource = PmIdSource.AN)
+        val mapperUsingAn = RisPaperMapper(authorParserFactory, pmIdSource = PmIdSource.AN)
         lines.toRisImportResults().map(mapperUsingAn::map).single().paper.pmId shouldBe 33471938
     }
 
@@ -79,6 +82,10 @@ internal class RisPaperMapperTest : FunSpec({
         val lines = sequenceOf("TY  - JOUR", "TI  - first", "AU  - A,B.", "ER  - ", "", "TY  - JOUR", "TI  - second", "ER  - ")
         val mapped = lines.toRisImportResults().map(mapper::map).toList()
         mapped.map { it.firstLineNumber..it.lastLineNumber } shouldBe listOf(1..4, 6..8)
+    }
+
+    test("derives the first author from the authors") {
+        roundTrip(newPaper()).firstAuthor shouldBe "Pace"
     }
 
     test("sets the goals to n.a. as for a new paper") {

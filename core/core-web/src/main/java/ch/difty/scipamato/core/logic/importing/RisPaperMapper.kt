@@ -3,12 +3,16 @@ package ch.difty.scipamato.core.logic.importing
 import ch.difty.kris.RisImportResult
 import ch.difty.kris.domain.RisRecord
 import ch.difty.scipamato.core.entity.Paper
+import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 
 /**
  * Maps a [RisImportResult] (a RIS record as imported by KRis) to a [MappedPaper].
  * The PubMed ID is taken from the tag defined by [pmIdSource].
  */
-class RisPaperMapper(private val pmIdSource: PmIdSource = PmIdSource.NONE) {
+class RisPaperMapper(
+    private val authorParserFactory: AuthorParserFactory,
+    private val pmIdSource: PmIdSource = PmIdSource.NONE,
+) {
 
     fun map(result: RisImportResult): MappedPaper = with(result.record) {
         MappedPaper(
