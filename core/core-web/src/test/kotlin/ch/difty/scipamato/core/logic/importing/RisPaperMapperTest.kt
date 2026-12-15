@@ -4,6 +4,7 @@ import ch.difty.kris.toRisImportResults
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.exporting.DefaultRisAdapter
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.datatest.withData
 import io.kotest.matchers.shouldBe
 
 internal class RisPaperMapperTest : FunSpec({
@@ -43,5 +44,16 @@ internal class RisPaperMapperTest : FunSpec({
     test("round trip keeps the location") {
         val paper = newPaper()
         roundTrip(paper).location shouldBe paper.location
+    }
+
+    context("round trip keeps location variants") {
+        withData(
+            "Int J Hyg Environ Health. 2021; 219 (4-5): 356-363.",
+            "Part Fibre Toxicol. 2021; 12: 6.",
+            "Environ Int. 2021; 164: 107262.",
+            "unparseable location",
+        ) { location ->
+            roundTrip(newPaper().apply { this.location = location }).location shouldBe location
+        }
     }
 })
