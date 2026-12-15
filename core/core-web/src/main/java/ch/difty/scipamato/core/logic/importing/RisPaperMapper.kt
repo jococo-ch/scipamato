@@ -7,6 +7,9 @@ import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 
 private const val YEAR_DIGITS = 4
 
+/** Upper bound of `Paper.publicationYear` validation (`@Max`). */
+private const val MAX_PUBLICATION_YEAR = 2100
+
 /**
  * Maps a [RisImportResult] (a RIS record as imported by KRis) to a [MappedPaper].
  * The PubMed ID is taken from the tag defined by [pmIdSource].
@@ -22,7 +25,7 @@ class RisPaperMapper(
                 paper.title = title
                 paper.authors = scipamatoAuthors()
                 paper.firstAuthor = authorParserFactory.createParser(paper.authors).firstAuthor
-                paper.publicationYear = publicationYear?.take(YEAR_DIGITS)?.toInt() ?: Paper.NA_PUBL_YEAR
+                paper.publicationYear = validPublicationYear() ?: Paper.NA_PUBL_YEAR
                 paper.location = location()
                 paper.originalAbstract = abstr
                 paper.doi = doi
@@ -36,12 +39,16 @@ class RisPaperMapper(
                 else -> null
             },
             findings = result.problems.map { Finding.Kris(it) } + listOfNotNull(
-                Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, "PY", "").takeIf { publicationYear == null }
+                Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, "PY", publicationYear ?: "")
+                    .takeIf { validPublicationYear() == null }
             ),
             firstLineNumber = result.firstLineNumber,
             lastLineNumber = result.lastLineNumber,
         )
     }
+
+    private fun RisRecord.validPublicationYear(): Int? =
+        publicationYear?.take(YEAR_DIGITS)?.toIntOrNull()?.takeIf { it in Paper.NA_PUBL_YEAR..MAX_PUBLICATION_YEAR }
 
     private fun RisRecord.scipamatoAuthors(): String =
         authors.joinToString(", ", postfix = ".") { author ->
