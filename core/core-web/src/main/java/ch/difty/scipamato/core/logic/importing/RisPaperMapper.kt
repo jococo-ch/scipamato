@@ -5,6 +5,8 @@ import ch.difty.kris.domain.RisRecord
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 
+private const val YEAR_DIGITS = 4
+
 /**
  * Maps a [RisImportResult] (a RIS record as imported by KRis) to a [MappedPaper].
  * The PubMed ID is taken from the tag defined by [pmIdSource].
@@ -20,7 +22,7 @@ class RisPaperMapper(
                 paper.title = title
                 paper.authors = scipamatoAuthors()
                 paper.firstAuthor = authorParserFactory.createParser(paper.authors).firstAuthor
-                paper.publicationYear = publicationYear?.toInt() ?: Paper.NA_PUBL_YEAR
+                paper.publicationYear = publicationYear?.take(YEAR_DIGITS)?.toInt() ?: Paper.NA_PUBL_YEAR
                 paper.location = location()
                 paper.originalAbstract = abstr
                 paper.doi = doi
