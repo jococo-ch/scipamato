@@ -4,6 +4,7 @@ import ch.difty.scipamato.core.auth.Roles
 import ch.difty.scipamato.core.logic.importing.MappedPaper
 import ch.difty.scipamato.core.logic.importing.PmIdSource
 import ch.difty.scipamato.core.logic.importing.RisImportService
+import ch.difty.scipamato.core.logic.importing.SkipReason
 import ch.difty.scipamato.core.web.common.BasePage
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapButton
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.Buttons
@@ -56,6 +57,8 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
             override fun populateItem(item: ListItem<ImportRow>) {
                 item.add(Label("lines", item.modelObject.lines))
                 item.add(Label("title", item.modelObject.title))
+                val statusKey = "status.${item.modelObject.skipReason?.name ?: "IMPORTABLE"}"
+                item.add(Label("status", StringResourceModel(statusKey, this@PaperImportPage, null)))
             }
         })
     }
@@ -68,8 +71,10 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
 /**
  * One analysed RIS record as shown on the [PaperImportPage].
  */
-data class ImportRow(val lines: String, val title: String?) : Serializable {
-    constructor(mapped: MappedPaper) : this("${mapped.firstLineNumber}–${mapped.lastLineNumber}", mapped.paper.title)
+data class ImportRow(val lines: String, val title: String?, val skipReason: SkipReason?) : Serializable {
+    constructor(mapped: MappedPaper) : this(
+        "${mapped.firstLineNumber}–${mapped.lastLineNumber}", mapped.paper.title, mapped.skipReason
+    )
 
     companion object {
         private const val serialVersionUID = 1L
