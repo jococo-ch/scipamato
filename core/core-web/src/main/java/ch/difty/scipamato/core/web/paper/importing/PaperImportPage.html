@@ -3,6 +3,19 @@
 <body>
     <wicket:extend>
         <div class="container-fluid">
+            <form wicket:id="form">
+                <div class="mb-3">
+                    <label for="file" class="form-label"><wicket:message key="file.label"/></label>
+                    <input wicket:id="file" id="file" type="file" class="form-control" accept=".ris,.txt"/>
+                    <div class="form-text"><wicket:message key="file.hint"/></div>
+                </div>
+                <div class="mb-3">
+                    <span class="form-label"><wicket:message key="pmIdSource.label"/></span>
+                    <div wicket:id="pmIdSource"></div>
+                </div>
+                <button wicket:id="analyse"></button>
+            </form>
+            <div wicket:id="results"></div>
         </div>
     </wicket:extend>
 </body>
