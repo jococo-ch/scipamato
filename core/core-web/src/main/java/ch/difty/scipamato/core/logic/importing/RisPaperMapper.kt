@@ -27,6 +27,8 @@ class RisPaperMapper(private val pmIdSource: PmIdSource = PmIdSource.NONE) {
                 else -> null
             },
             findings = result.problems.map { Finding.Kris(it) },
+            firstLineNumber = result.firstLineNumber,
+            lastLineNumber = result.lastLineNumber,
         )
     }
 
