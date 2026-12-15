@@ -17,4 +17,15 @@ sealed interface Finding {
         override val tag: String get() = problem.tag
         override val rawValue: String get() = problem.rawValue
     }
+
+    /** A finding of the [kind] made by SciPaMaTo while mapping the RIS record to a paper. */
+    data class Mapping(val kind: Kind, override val tag: String, override val rawValue: String) : Finding {
+        override val lineNumber: Int? get() = null
+
+        /** The kind of mapping finding. */
+        enum class Kind {
+            /** The value is missing or invalid, a placeholder was set instead. */
+            PLACEHOLDER,
+        }
+    }
 }

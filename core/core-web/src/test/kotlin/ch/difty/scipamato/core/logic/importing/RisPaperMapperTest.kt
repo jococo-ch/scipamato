@@ -94,6 +94,11 @@ internal class RisPaperMapperTest : FunSpec({
         mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").paper.publicationYear shouldBe Paper.NA_PUBL_YEAR
     }
 
+    test("reports the year placeholder as finding") {
+        mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").findings shouldBe
+            listOf(Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag = "PY", rawValue = ""))
+    }
+
     test("sets the goals to n.a. as for a new paper") {
         roundTrip(newPaper()).goals shouldBe Paper.NA_STRING
     }
