@@ -81,6 +81,10 @@ internal class RisPaperMapperTest : FunSpec({
         mapped.map { it.firstLineNumber..it.lastLineNumber } shouldBe listOf(1..4, 6..8)
     }
 
+    test("sets the goals to n.a. as for a new paper") {
+        roundTrip(newPaper()).goals shouldBe Paper.NA_STRING
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
