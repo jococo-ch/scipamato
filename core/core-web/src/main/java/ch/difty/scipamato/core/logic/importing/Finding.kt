@@ -13,8 +13,8 @@ sealed interface Finding {
 
     /** A [problem] reported by KRis while parsing the RIS lines. */
     data class Kris(val problem: RisImportProblem) : Finding {
-        override val lineNumber: Int? = null
-        override val tag: String = ""
-        override val rawValue: String = ""
+        override val lineNumber: Int get() = problem.lineNumber
+        override val tag: String get() = problem.tag
+        override val rawValue: String get() = problem.rawValue
     }
 }

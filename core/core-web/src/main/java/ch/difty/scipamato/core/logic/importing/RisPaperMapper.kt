@@ -26,6 +26,7 @@ class RisPaperMapper(private val pmIdSource: PmIdSource = PmIdSource.NONE) {
                 authors.isEmpty() -> SkipReason.NO_AUTHORS
                 else -> null
             },
+            findings = result.problems.map { Finding.Kris(it) },
         )
     }
 
