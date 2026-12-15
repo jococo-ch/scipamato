@@ -14,7 +14,11 @@ class RisPaperMapper(private val pmIdSource: PmIdSource = PmIdSource.NONE) {
             publicationYear = result.record.publicationYear?.toInt()
             originalAbstract = result.record.abstr
             doi = result.record.doi
-            pmId = if (pmIdSource == PmIdSource.ID) result.record.referenceId?.toInt() else null
+            pmId = when (pmIdSource) {
+                PmIdSource.NONE -> null
+                PmIdSource.AN -> result.record.accessionNumber?.toInt()
+                PmIdSource.ID -> result.record.referenceId?.toInt()
+            }
             with(result.record) {
                 location = if (volumeNumber == null) {
                     periodicalNameFullFormatJO
