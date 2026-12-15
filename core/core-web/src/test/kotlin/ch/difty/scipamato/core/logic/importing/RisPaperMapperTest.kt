@@ -94,6 +94,12 @@ internal class RisPaperMapperTest : FunSpec({
         mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").paper.publicationYear shouldBe Paper.NA_PUBL_YEAR
     }
 
+    context("takes the publication year from the first four digits") {
+        withData("2020", "2020///", "2020/05/01/", "2020/05/01/Spring") { py ->
+            mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "PY  - $py", "ER  - ").paper.publicationYear shouldBe 2020
+        }
+    }
+
     test("reports the year placeholder as finding") {
         mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").findings shouldBe
             listOf(Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag = "PY", rawValue = ""))
