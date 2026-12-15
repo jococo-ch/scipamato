@@ -51,7 +51,11 @@ class RisPaperMapper(private val pmIdSource: PmIdSource = PmIdSource.NONE) {
 /**
  * The [paper] mapped from a RIS record. A [skipReason] other than null means the paper must not be imported.
  */
-data class MappedPaper(val paper: Paper, val skipReason: SkipReason? = null)
+data class MappedPaper(
+    val paper: Paper,
+    val skipReason: SkipReason? = null,
+    val findings: List<Finding> = emptyList(),
+)
 
 /**
  * The reason a RIS record is not imported.

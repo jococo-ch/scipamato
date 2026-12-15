@@ -69,6 +69,12 @@ internal class RisPaperMapperTest : FunSpec({
         lines.toRisImportResults().map(mapper::map).single().skipReason shouldBe SkipReason.NO_AUTHORS
     }
 
+    test("reports a KRis problem as finding with line number and tag") {
+        val lines = sequenceOf("TY  - JOUR", "TI  - A title", "XY  - unknown", "AU  - Pace,BS.", "ER  - ")
+        val findings = lines.toRisImportResults().map(mapper::map).single().findings
+        findings.map { Triple(it.lineNumber, it.tag, it.rawValue) } shouldBe listOf(Triple(3, "XY", "unknown"))
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
