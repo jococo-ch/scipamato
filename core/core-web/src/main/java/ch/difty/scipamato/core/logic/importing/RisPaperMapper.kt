@@ -25,57 +25,37 @@ class RisPaperMapper(
 
     fun map(result: RisImportResult): MappedPaper = with(result.record) {
         MappedPaper(
-            Paper().also { paper ->
-                paper.title = title
-                paper.authors = scipamatoAuthors()
-                paper.firstAuthor = authorParserFactory.createParser(paper.authors).firstAuthor
-                paper.publicationYear = validPublicationYear() ?: Paper.NA_PUBL_YEAR
-                paper.location = location() ?: Paper.NA_STRING
-                paper.originalAbstract = abstr
-                paper.doi = validDoi()
-                paper.pmId = pmId()
-                paper.goals = Paper.NA_STRING
-                paper.resultExposureRange = "μg/m3"
-            },
-            skipReason = when {
-                title.isNullOrBlank() -> SkipReason.NO_TITLE
-                authors.isEmpty() -> SkipReason.NO_AUTHORS
-                else -> null
-            },
-            findings = result.problems.map { Finding.Kris(it) } + listOfNotNull(
-                Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, "PY", publicationYear ?: "")
-                    .takeIf { validPublicationYear() == null },
-                Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, "JO", "")
-                    .takeIf { periodicalNameFullFormatJO == null },
-                doi?.let { Finding.Mapping(Finding.Mapping.Kind.INVALID, "DO", it) }
-                    ?.takeIf { validDoi() == null },
-                rawPmId()?.let { Finding.Mapping(Finding.Mapping.Kind.INVALID, pmIdSource.name, it) }
-                    ?.takeIf { pmId() == null },
-            ),
+            paper = toPaper(),
+            skipReason = skipReason(),
+            findings = result.problems.map { Finding.Kris(it) } + mappingFindings(),
             firstLineNumber = result.firstLineNumber,
             lastLineNumber = result.lastLineNumber,
         )
     }
 
-    private fun RisRecord.validPublicationYear(): Int? =
-        publicationYear?.take(YEAR_DIGITS)?.toIntOrNull()?.takeIf { it in Paper.NA_PUBL_YEAR..MAX_PUBLICATION_YEAR }
+    private fun RisRecord.toPaper(): Paper = Paper().also { paper ->
+        paper.title = title
+        paper.authors = scipamatoAuthors()
+        paper.firstAuthor = authorParserFactory.createParser(paper.authors).firstAuthor
+        paper.publicationYear = validPublicationYear() ?: Paper.NA_PUBL_YEAR
+        paper.location = location() ?: Paper.NA_STRING
+        paper.originalAbstract = abstr
+        paper.doi = validDoi()
+        paper.pmId = pmId()
+        paper.goals = Paper.NA_STRING
+        paper.resultExposureRange = "μg/m3"
+    }
+
+    private fun RisRecord.mappingFindings(): List<Finding> = listOfNotNull(
+        placeholder("PY", publicationYear).takeIf { validPublicationYear() == null },
+        placeholder("JO", null).takeIf { periodicalNameFullFormatJO == null },
+        doi?.let { invalid("DO", it) }?.takeIf { validDoi() == null },
+        rawPmId()?.let { invalid(pmIdSource.name, it) }?.takeIf { pmId() == null },
+    )
 
     private fun RisRecord.validDoi(): String? =
         doi?.replace(doiUrlPrefix, "")
             ?.takeIf { validator.validateValue(Paper::class.java, Paper.PaperFields.DOI.fieldName, it).isEmpty() }
-
-    private fun RisRecord.scipamatoAuthors(): String =
-        authors.joinToString(", ", postfix = ".") { author ->
-            author.split(',').joinToString(" ") { it.removeSuffix(".") }
-        }
-
-    private fun RisRecord.location(): String? {
-        if (periodicalNameFullFormatJO == null || volumeNumber == null) return periodicalNameFullFormatJO
-        val issuePart = issue?.let { " ($it)" } ?: ""
-        val endPagePart = endPage?.let { "-$it" } ?: ""
-        val year = validPublicationYear() ?: Paper.NA_PUBL_YEAR
-        return "$periodicalNameFullFormatJO. $year; $volumeNumber$issuePart: $startPage$endPagePart."
-    }
 
     private fun RisRecord.pmId(): Int? = rawPmId()?.toIntOrNull()
 
@@ -84,6 +64,33 @@ class RisPaperMapper(
         PmIdSource.AN -> accessionNumber
         PmIdSource.ID -> referenceId
     }
+}
+
+private fun RisRecord.skipReason(): SkipReason? = when {
+    title.isNullOrBlank() -> SkipReason.NO_TITLE
+    authors.isEmpty() -> SkipReason.NO_AUTHORS
+    else -> null
+}
+
+private fun placeholder(tag: String, rawValue: String?) =
+    Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag, rawValue ?: "")
+
+private fun invalid(tag: String, rawValue: String) = Finding.Mapping(Finding.Mapping.Kind.INVALID, tag, rawValue)
+
+private fun RisRecord.validPublicationYear(): Int? =
+    publicationYear?.take(YEAR_DIGITS)?.toIntOrNull()?.takeIf { it in Paper.NA_PUBL_YEAR..MAX_PUBLICATION_YEAR }
+
+private fun RisRecord.scipamatoAuthors(): String =
+    authors.joinToString(", ", postfix = ".") { author ->
+        author.split(',').joinToString(" ") { it.removeSuffix(".") }
+    }
+
+private fun RisRecord.location(): String? {
+    if (periodicalNameFullFormatJO == null || volumeNumber == null) return periodicalNameFullFormatJO
+    val issuePart = issue?.let { " ($it)" } ?: ""
+    val endPagePart = endPage?.let { "-$it" } ?: ""
+    val year = validPublicationYear() ?: Paper.NA_PUBL_YEAR
+    return "$periodicalNameFullFormatJO. $year; $volumeNumber$issuePart: $startPage$endPagePart."
 }
 
 /**
