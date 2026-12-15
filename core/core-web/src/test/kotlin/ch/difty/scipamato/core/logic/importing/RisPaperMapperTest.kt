@@ -116,6 +116,11 @@ internal class RisPaperMapperTest : FunSpec({
             (Paper.NA_STRING to listOf(Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag = "JO", rawValue = "")))
     }
 
+    test("uses the parsed publication year in the location") {
+        mapLines("TY  - JOUR", "TI  - T", "AU  - A,B.", "PY  - 2020///", "JO  - J", "VL  - 12", "SP  - 6", "ER  - ")
+            .paper.location shouldBe "J. 2020; 12: 6."
+    }
+
     test("reports the year placeholder as finding") {
         mapLines("TY  - JOUR", "TI  - A title", "AU  - Pace,BS.", "ER  - ").findingsFor("PY") shouldBe
             listOf(Finding.Mapping(Finding.Mapping.Kind.PLACEHOLDER, tag = "PY", rawValue = ""))
