@@ -2,6 +2,7 @@ package ch.difty.scipamato.core.logic.importing
 
 import ch.difty.kris.RisImportResult
 import ch.difty.kris.domain.RisRecord
+import ch.difty.kris.domain.RisTag
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 import jakarta.validation.Validator
@@ -12,6 +13,10 @@ private const val YEAR_DIGITS = 4
 private const val MAX_PUBLICATION_YEAR = 2100
 
 private val doiUrlPrefix = Regex("^https?://(dx\\.)?doi\\.org/")
+
+private val mappedTags = setOf(
+    RisTag.TY, RisTag.TI, RisTag.AU, RisTag.PY, RisTag.JO, RisTag.VL, RisTag.IS, RisTag.SP, RisTag.EP, RisTag.AB, RisTag.DO,
+)
 
 /**
  * Maps a [RisImportResult] (a RIS record as imported by KRis) to a [MappedPaper].
@@ -44,7 +49,15 @@ class RisPaperMapper(
         paper.pmId = pmId()
         paper.goals = Paper.NA_STRING
         paper.resultExposureRange = "μg/m3"
+        paper.intern = unmappedTagLines()
     }
+
+    private fun RisRecord.unmappedTagLines(): String? =
+        tagValues()
+            .filterKeys { it !in mappedTags && it.name != pmIdSource.name }
+            .flatMap { (tag, value) -> (value as? List<*> ?: listOf(value)).map { "$tag  - $it" } }
+            .joinToString("\n")
+            .ifEmpty { null }
 
     private fun RisRecord.mappingFindings(): List<Finding> = listOfNotNull(
         placeholder("PY", publicationYear).takeIf { validPublicationYear() == null },
