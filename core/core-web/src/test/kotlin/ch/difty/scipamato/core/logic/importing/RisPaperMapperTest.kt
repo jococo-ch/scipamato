@@ -167,6 +167,29 @@ internal class RisPaperMapperTest : FunSpec({
         mapLines("TY  - BOOK", "TI  - T", "AU  - A,B.", "PY  - 2021", "JO  - J", "ER  - ").paper.intern shouldBe "TY  - BOOK"
     }
 
+    context("maps the export of the sample database (export.ris)") {
+        val mapperUsingId = RisPaperMapper(authorParserFactory, validator, pmIdSource = PmIdSource.ID)
+        val mapped = RisPaperMapperTest::class.java.getResourceAsStream("export.ris")!!.bufferedReader().use { reader ->
+            reader.lineSequence().toRisImportResults().map(mapperUsingId::map).toList()
+        }
+
+        test("all six records are importable without findings") {
+            mapped.map { it.skipReason to it.findings } shouldBe List(6) { null to emptyList() }
+        }
+
+        test("the record with a structured abstract is mapped completely") {
+            val paper = mapped[2].paper
+            paper.authors shouldBe "Kocer A, Sasmaz S, Ince N, Kutlar M, Cagirici S."
+            paper.firstAuthor shouldBe "Kocer"
+            paper.title shouldBe "Skin findings related to chronic usage of anti-epileptic drugs."
+            paper.location shouldBe "Neurosciences (Riyadh). 2005; 10 (4): 268-271."
+            paper.publicationYear shouldBe 2005
+            paper.pmId shouldBe 22473137
+            paper.originalAbstract!!.lines().map { it.substringBefore(':') } shouldBe
+                listOf("OBJECTIVE", "METHODS", "RESULTS", "CONCLUSION")
+        }
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
