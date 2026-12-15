@@ -59,6 +59,11 @@ internal class RisPaperMapperTest : FunSpec({
         lines.toRisImportResults().map(mapperUsingAn::map).single().paper.pmId shouldBe 33471938
     }
 
+    test("skips a record without title") {
+        val lines = sequenceOf("TY  - JOUR", "AU  - Pace,BS.", "ER  - ")
+        lines.toRisImportResults().map(mapper::map).single().skipReason shouldBe SkipReason.NO_TITLE
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
