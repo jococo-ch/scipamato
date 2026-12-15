@@ -163,6 +163,10 @@ internal class RisPaperMapperTest : FunSpec({
         ).paper.intern shouldBe "KW  - air\nKW  - pollution\nN1  - A note\nUR  - https://example.org"
     }
 
+    test("keeps a reference type other than JOUR in intern") {
+        mapLines("TY  - BOOK", "TI  - T", "AU  - A,B.", "PY  - 2021", "JO  - J", "ER  - ").paper.intern shouldBe "TY  - BOOK"
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
