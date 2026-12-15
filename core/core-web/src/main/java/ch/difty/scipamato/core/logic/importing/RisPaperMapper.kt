@@ -61,7 +61,8 @@ class RisPaperMapper(
         if (periodicalNameFullFormatJO == null || volumeNumber == null) return periodicalNameFullFormatJO
         val issuePart = issue?.let { " ($it)" } ?: ""
         val endPagePart = endPage?.let { "-$it" } ?: ""
-        return "$periodicalNameFullFormatJO. $publicationYear; $volumeNumber$issuePart: $startPage$endPagePart."
+        val year = validPublicationYear() ?: Paper.NA_PUBL_YEAR
+        return "$periodicalNameFullFormatJO. $year; $volumeNumber$issuePart: $startPage$endPagePart."
     }
 
     private fun RisRecord.pmId(): Int? = when (pmIdSource) {
