@@ -1,5 +1,6 @@
 package ch.difty.scipamato.core.logic.importing
 
+import ch.difty.kris.toRisImportResults
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 import jakarta.validation.Validator
 import org.springframework.stereotype.Service
@@ -26,5 +27,10 @@ class KRisImportService(
     private val validator: Validator,
 ) : RisImportService {
 
-    override fun analyse(input: InputStream, pmIdSource: PmIdSource): List<MappedPaper> = emptyList()
+    override fun analyse(input: InputStream, pmIdSource: PmIdSource): List<MappedPaper> {
+        val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource)
+        return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
+            lines.toRisImportResults().map(mapper::map).toList()
+        }
+    }
 }
