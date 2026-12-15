@@ -11,6 +11,8 @@ private const val YEAR_DIGITS = 4
 /** Upper bound of `Paper.publicationYear` validation (`@Max`). */
 private const val MAX_PUBLICATION_YEAR = 2100
 
+private val doiUrlPrefix = Regex("^https?://(dx\\.)?doi\\.org/")
+
 /**
  * Maps a [RisImportResult] (a RIS record as imported by KRis) to a [MappedPaper].
  * The PubMed ID is taken from the tag defined by [pmIdSource].
@@ -57,7 +59,8 @@ class RisPaperMapper(
         publicationYear?.take(YEAR_DIGITS)?.toIntOrNull()?.takeIf { it in Paper.NA_PUBL_YEAR..MAX_PUBLICATION_YEAR }
 
     private fun RisRecord.validDoi(): String? =
-        doi?.takeIf { validator.validateValue(Paper::class.java, Paper.PaperFields.DOI.fieldName, it).isEmpty() }
+        doi?.replace(doiUrlPrefix, "")
+            ?.takeIf { validator.validateValue(Paper::class.java, Paper.PaperFields.DOI.fieldName, it).isEmpty() }
 
     private fun RisRecord.scipamatoAuthors(): String =
         authors.joinToString(", ", postfix = ".") { author ->
