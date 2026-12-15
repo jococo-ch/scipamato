@@ -148,6 +148,14 @@ internal class RisPaperMapperTest : FunSpec({
         roundTrip(newPaper()).resultExposureRange shouldBe "μg/m3"
     }
 
+    test("drops a non-numeric PMID with finding") {
+        val lines = sequenceOf("TY  - JOUR", "TI  - T", "AU  - A,B.", "AN  - WOS:000123", "ER  - ")
+        val mapperUsingAn = RisPaperMapper(authorParserFactory, validator, pmIdSource = PmIdSource.AN)
+        val mapped = lines.toRisImportResults().map(mapperUsingAn::map).single()
+        mapped.paper.pmId to mapped.findingsFor("AN") shouldBe
+            (null to listOf(Finding.Mapping(Finding.Mapping.Kind.INVALID, tag = "AN", rawValue = "WOS:000123")))
+    }
+
     test("round trip keeps the DOI") {
         roundTrip(newPaper().apply { doi = "10.1111/bjh.17312" }).doi shouldBe "10.1111/bjh.17312"
     }
