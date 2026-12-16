@@ -8,6 +8,8 @@ import ch.difty.scipamato.core.logic.importing.PmIdSource
 import ch.difty.scipamato.core.logic.importing.RisImportService
 import ch.difty.scipamato.core.logic.importing.SkipReason
 import ch.difty.scipamato.core.web.common.BasePageTest
+import ch.difty.scipamato.core.web.paper.entry.PaperEntryPage
+import ch.difty.scipamato.clickLinkSameOrigin
 import ch.difty.scipamato.newFormTesterSameOrigin
 import com.ninjasquad.springmockk.MockkBean
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapAjaxButton
@@ -18,6 +20,7 @@ import de.agilecoders.wicket.extensions.markup.html.bootstrap.form.select.Bootst
 import org.apache.wicket.markup.html.form.upload.FileUploadField
 import org.apache.wicket.request.mapper.parameter.PageParameters
 import org.junit.jupiter.api.Test
+import java.util.Optional
 import org.apache.wicket.util.file.File
 
 internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
@@ -107,6 +110,22 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
         tester.assertLabel("results:records:1:status", "skipped: no title")
         tester.assertInvisible("results:records:1:paperLink")
         verify { risImportServiceMock.importPapers(any(), PmIdSource.ID, any()) }
+    }
+
+    @Test
+    fun clickingTheNumberOfASavedPaper_opensThePaper() {
+        val saved = Paper().apply { id = 5L; number = 4711L; title = "T" }
+        every { risImportServiceMock.importPapers(any(), any(), any()) } returns listOf(MappedPaper(saved))
+        every { paperServiceMock.findByNumber(4711L, any()) } returns Optional.of(saved)
+        tester.startPage(makePage())
+        val formTester = tester.newFormTesterSameOrigin("form")
+        formTester.setFile("file", File(java.io.File.createTempFile("import", ".ris").apply { deleteOnExit() }), "text/plain")
+        tester.executeAjaxEvent("form:import", "click")
+
+        tester.clickLinkSameOrigin("results:records:0:paperLink")
+
+        tester.assertRenderedPage(PaperEntryPage::class.java)
+        verify { paperServiceMock.findByNumber(4711L, any()) }
     }
 
     @Test
