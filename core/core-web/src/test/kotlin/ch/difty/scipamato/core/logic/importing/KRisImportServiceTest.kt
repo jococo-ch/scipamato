@@ -135,4 +135,13 @@ internal class KRisImportServiceTest : FunSpec({
             )
         }
     }
+
+    test("analysing does not flag a paper of the same first author and year with another title") {
+        every { paperService.findPageByFilter(any(), any()) } returns listOf(
+            Paper().apply { number = 12L; firstAuthor = "Pace"; publicationYear = 2021; title = "Other" },
+        )
+        val ris = "TY  - JOUR\nTI  - First\nAU  - Pace,BS.\nPY  - 2021\nER  - \n"
+        service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().findings.filterIsInstance<Finding.PossibleDuplicate>() shouldBe
+            emptyList()
+    }
 })
