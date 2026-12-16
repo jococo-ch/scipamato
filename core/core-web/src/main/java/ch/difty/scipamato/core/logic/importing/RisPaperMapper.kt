@@ -39,7 +39,7 @@ class RisPaperMapper(
             findings = result.problems.map { Finding.Kris(it) } + mappingFindings(),
             firstLineNumber = result.firstLineNumber,
             lastLineNumber = result.lastLineNumber,
-            exportedNumber = miscellaneous1?.toLongOrNull()?.takeIf { databaseName == brand },
+            exportedNumber = miscellaneous1?.toLongOrNull()?.takeIf { databaseName != null && databaseName == brand },
         )
     }
 
