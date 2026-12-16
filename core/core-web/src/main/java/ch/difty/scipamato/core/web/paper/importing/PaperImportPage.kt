@@ -29,6 +29,7 @@ import org.apache.wicket.model.StringResourceModel
 import org.apache.wicket.model.util.ListModel
 import org.apache.wicket.request.mapper.parameter.PageParameters
 import org.apache.wicket.spring.injection.annot.SpringBean
+import java.io.InputStream
 import java.io.Serializable
 
 /**
@@ -56,64 +57,58 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         queue(Form<Unit>("form").apply { isMultiPart = true })
         queue(file)
         queue(BootstrapSelect("pmIdSource", pmIdSource, PmIdSource.entries, EnumChoiceRenderer(this)))
-        queue(object : BootstrapAjaxButton(
-            "analyse", StringResourceModel("button.analyse.label", this, null), Buttons.Type.Primary
-        ) {
-            override fun onSubmit(target: AjaxRequestTarget) {
-                val upload = file.fileUpload ?: return
-                rows.setObject(upload.inputStream.use { risImportService.analyse(it, pmIdSource.getObject()) }.map(::ImportRow))
-                results.isVisible = true
-                target.add(results)
-                target.addChildren(page, FeedbackPanel::class.java)
-            }
-
-            override fun onError(target: AjaxRequestTarget) {
-                target.addChildren(page, FeedbackPanel::class.java)
-            }
+        queue(newProcessingButton("analyse", Buttons.Type.Primary, file, results) { input, _ ->
+            risImportService.analyse(input, pmIdSource.getObject())
         })
-        queue(object : BootstrapAjaxButton(
-            "import", StringResourceModel("button.import.label", this, null), Buttons.Type.Default
-        ) {
-            override fun onSubmit(target: AjaxRequestTarget) {
-                val upload = file.fileUpload ?: return
-                rows.setObject(
-                    upload.inputStream.use {
-                        risImportService.importPapers(it, pmIdSource.getObject(), upload.clientFileName)
-                    }.map(::ImportRow)
-                )
-                results.isVisible = true
-                target.add(results)
-                target.addChildren(page, FeedbackPanel::class.java)
-            }
-
-            override fun onError(target: AjaxRequestTarget) {
-                target.addChildren(page, FeedbackPanel::class.java)
-            }
+        queue(newProcessingButton("import", Buttons.Type.Default, file, results) { input, fileName ->
+            risImportService.importPapers(input, pmIdSource.getObject(), fileName)
         })
         queue(results)
         queue(object : ListView<ImportRow>("records", rows) {
             override fun populateItem(item: ListItem<ImportRow>) {
-                item.add(Label("lines", item.modelObject.lines))
-                item.add(Label("title", item.modelObject.title))
                 val row = item.modelObject
+                item.add(Label("lines", row.lines))
+                item.add(Label("title", row.title))
                 val statusKey = "status.${row.skipReason?.name ?: if (row.number != null) "SAVED" else "IMPORTABLE"}"
                 item.add(Label("status", StringResourceModel(statusKey, this@PaperImportPage, null)))
-                item.add(object : Link<Unit>("paperLink") {
-                    override fun onClick() {
-                        val paper = paperService.findByNumber(row.number ?: 0, languageCode).orElse(Paper())
-                        setResponsePage(PaperEntryPage(Model.of(paper), page.pageReference))
-                    }
-                }.apply {
-                    add(Label("number", "#${row.number}"))
-                    isVisible = row.number != null
-                })
-                item.add(object : ListView<FindingRow>("findings", item.modelObject.findings) {
+                item.add(newPaperLink("paperLink", row.number))
+                item.add(object : ListView<FindingRow>("findings", row.findings) {
                     override fun populateItem(findingItem: ListItem<FindingRow>) {
                         findingItem.add(Label("finding", findingItem.modelObject.text()))
                     }
                 })
             }
         })
+    }
+
+    private fun newProcessingButton(
+        id: String,
+        type: Buttons.Type,
+        file: FileUploadField,
+        results: WebMarkupContainer,
+        process: (InputStream, String) -> List<MappedPaper>,
+    ) = object : BootstrapAjaxButton(id, StringResourceModel("button.$id.label", this, null), type) {
+        override fun onSubmit(target: AjaxRequestTarget) {
+            val upload = file.fileUpload ?: return
+            rows.setObject(upload.inputStream.use { process(it, upload.clientFileName) }.map(::ImportRow))
+            results.isVisible = true
+            target.add(results)
+            target.addChildren(page, FeedbackPanel::class.java)
+        }
+
+        override fun onError(target: AjaxRequestTarget) {
+            target.addChildren(page, FeedbackPanel::class.java)
+        }
+    }
+
+    private fun newPaperLink(id: String, number: Long?) = object : Link<Unit>(id) {
+        override fun onClick() {
+            val paper = paperService.findByNumber(number ?: 0, languageCode).orElse(Paper())
+            setResponsePage(PaperEntryPage(Model.of(paper), page.pageReference))
+        }
+    }.apply {
+        add(Label("number", "#$number"))
+        isVisible = number != null
     }
 
     private fun FindingRow.text(): String = listOfNotNull(
@@ -135,7 +130,6 @@ data class ImportRow(
     val title: String?,
     val skipReason: SkipReason?,
     val findings: List<FindingRow>,
-    val paperId: Long?,
     val number: Long?,
 ) : Serializable {
     constructor(mapped: MappedPaper) : this(
@@ -143,7 +137,6 @@ data class ImportRow(
         mapped.paper.title,
         mapped.skipReason,
         mapped.findings.map(::FindingRow),
-        mapped.paper.id,
         mapped.paper.number,
     )
 
