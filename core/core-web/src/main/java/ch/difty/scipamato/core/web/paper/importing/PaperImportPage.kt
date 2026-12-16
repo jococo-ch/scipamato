@@ -143,7 +143,7 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
 
     private fun FindingRow.text(): String = listOfNotNull(
         lineNumber?.let { "${getString("finding.line")} $it" },
-        "$tag: ${getString("finding.kind.$kind")}",
+        "$tag: ${StringResourceModel("finding.kind.$kind", this@PaperImportPage, null).apply { lines?.let { setParameters(it) } }.string}",
         rawValue.takeIf { it.isNotEmpty() }?.let { "'$it'" },
     ).joinToString(" – ")
 
@@ -186,6 +186,7 @@ data class FindingRow(
     val kind: String,
     val rawValue: String,
     val numbers: List<Long> = emptyList(),
+    val lines: String? = null,
 ) : Serializable {
     constructor(finding: Finding) : this(
         finding.lineNumber,
@@ -198,6 +199,7 @@ data class FindingRow(
         },
         finding.rawValue,
         (finding as? Finding.PossibleDuplicate)?.numbers ?: emptyList(),
+        (finding as? Finding.PossibleDuplicateInFile)?.let { lines(it.firstLineNumber, it.lastLineNumber) },
     )
 
     companion object {
