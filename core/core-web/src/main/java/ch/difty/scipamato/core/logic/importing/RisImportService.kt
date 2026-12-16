@@ -65,9 +65,13 @@ class KRisImportService(
 
     private fun MappedPaper.checkedForDuplicates(): MappedPaper =
         takeIf { skipReason == null }
-            ?.let { existingNumbers("pmId", paper.pmId) }
-            ?.let { copy(skipReason = SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, it)) }
+            ?.let { existingDuplicate() }
+            ?.let { copy(skipReason = it) }
             ?: this
+
+    private fun MappedPaper.existingDuplicate(): SkipReason.Duplicate? =
+        existingNumbers("pmId", paper.pmId)?.let { SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, it) }
+            ?: existingNumbers("doi", paper.doi)?.let { SkipReason.Duplicate(SkipReason.Duplicate.Field.DOI, it) }
 
     private fun existingNumbers(fieldName: String, value: Any?): List<Long>? =
         paperService.hasDuplicateFieldNextToCurrent(fieldName, value, null).getOrNull()?.split(',')?.map(String::toLong)
