@@ -10,7 +10,6 @@ import jakarta.validation.Validator
 import org.springframework.stereotype.Service
 import java.io.InputStream
 import java.time.format.DateTimeFormatter
-import kotlin.jvm.optionals.getOrNull
 
 private val provenanceTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
@@ -58,35 +57,11 @@ class KRisImportService(
         handle: (MappedPaper) -> MappedPaper,
     ): List<MappedPaper> {
         val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource, applicationProperties.brand)
-        val seen = mutableMapOf<Pair<SkipReason.Duplicate.Field, Any>, MappedPaper>()
+        val duplicateCheck = DuplicateCheck(paperService, applicationProperties.defaultLocalization)
         return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
-            lines.toRisImportResults().map(mapper::map).map { it.checkedForDuplicates(seen) }.map(handle).toList()
+            lines.toRisImportResults().map(mapper::map).map(duplicateCheck::check).map(handle).toList()
         }
     }
-
-    private fun MappedPaper.checkedForDuplicates(seen: MutableMap<Pair<SkipReason.Duplicate.Field, Any>, MappedPaper>): MappedPaper {
-        val duplicate = if (skipReason == null) inFileDuplicate(seen) ?: existingDuplicate() else null
-        if (skipReason == null && duplicate == null) identifiers().forEach { seen[it] = this }
-        return duplicate?.let { copy(skipReason = it) } ?: this
-    }
-
-    private fun MappedPaper.identifiers(): List<Pair<SkipReason.Duplicate.Field, Any>> = listOfNotNull(
-        paper.pmId?.let { SkipReason.Duplicate.Field.PMID to it },
-        paper.doi?.let { SkipReason.Duplicate.Field.DOI to it },
-        exportedNumber?.let { SkipReason.Duplicate.Field.NUMBER to it },
-    )
-
-    private fun MappedPaper.inFileDuplicate(seen: Map<Pair<SkipReason.Duplicate.Field, Any>, MappedPaper>): SkipReason? =
-        identifiers().firstNotNullOfOrNull { id -> seen[id]?.let { SkipReason.DuplicateInFile(id.first, it.firstLineNumber, it.lastLineNumber) } }
-
-    private fun MappedPaper.existingDuplicate(): SkipReason.Duplicate? =
-        existingNumbers("pmId", paper.pmId)?.let { SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, it) }
-            ?: existingNumbers("doi", paper.doi)?.let { SkipReason.Duplicate(SkipReason.Duplicate.Field.DOI, it) }
-            ?: exportedNumber?.takeIf { paperService.findByNumber(it, applicationProperties.defaultLocalization).isPresent }
-                ?.let { SkipReason.Duplicate(SkipReason.Duplicate.Field.NUMBER, listOf(it)) }
-
-    private fun existingNumbers(fieldName: String, value: Any?): List<Long>? =
-        paperService.hasDuplicateFieldNextToCurrent(fieldName, value, null).getOrNull()?.split(',')?.map(String::toLong)
 
     private fun MappedPaper.withProvenance(fileName: String): Paper = paper.also {
         val time = dateTimeService.currentDateTime.format(provenanceTimeFormat)
