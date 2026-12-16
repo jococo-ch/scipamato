@@ -7,12 +7,14 @@ import ch.difty.scipamato.core.logic.importing.PmIdSource
 import ch.difty.scipamato.core.logic.importing.RisImportService
 import ch.difty.scipamato.core.logic.importing.SkipReason
 import ch.difty.scipamato.core.web.common.BasePage
-import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapButton
+import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapAjaxButton
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.Buttons
 import de.agilecoders.wicket.extensions.markup.html.bootstrap.form.select.BootstrapSelect
+import org.apache.wicket.ajax.AjaxRequestTarget
 import org.apache.wicket.authroles.authorization.strategies.role.annotations.AuthorizeInstantiation
 import org.apache.wicket.markup.html.WebMarkupContainer
 import org.apache.wicket.markup.html.basic.Label
+import org.apache.wicket.markup.html.panel.FeedbackPanel
 import org.apache.wicket.markup.html.form.EnumChoiceRenderer
 import org.apache.wicket.markup.html.form.Form
 import org.apache.wicket.markup.html.form.upload.FileUploadField
@@ -40,18 +42,32 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
     override fun onInitialize() {
         super.onInitialize()
         val file = FileUploadField("file").apply { isRequired = true }
-        val results = WebMarkupContainer("results").apply { isVisible = false }
+        val results = WebMarkupContainer("results").apply {
+            isVisible = false
+            outputMarkupPlaceholderTag = true
+        }
         queue(Form<Unit>("form").apply { isMultiPart = true })
         queue(file)
         queue(BootstrapSelect("pmIdSource", pmIdSource, PmIdSource.entries, EnumChoiceRenderer(this)))
-        queue(object : BootstrapButton(
+        queue(object : BootstrapAjaxButton(
             "analyse", StringResourceModel("button.analyse.label", this, null), Buttons.Type.Primary
         ) {
-            override fun onSubmit() {
+            override fun onSubmit(target: AjaxRequestTarget) {
                 val upload = file.fileUpload ?: return
                 rows.setObject(upload.inputStream.use { risImportService.analyse(it, pmIdSource.getObject()) }.map(::ImportRow))
                 results.isVisible = true
+                target.add(results)
+                target.addChildren(page, FeedbackPanel::class.java)
             }
+
+            override fun onError(target: AjaxRequestTarget) {
+                target.addChildren(page, FeedbackPanel::class.java)
+            }
+        })
+        queue(object : BootstrapAjaxButton(
+            "import", StringResourceModel("button.import.label", this, null), Buttons.Type.Default
+        ) {
+            override fun onSubmit(target: AjaxRequestTarget) = Unit
         })
         queue(results)
         queue(object : ListView<ImportRow>("records", rows) {
