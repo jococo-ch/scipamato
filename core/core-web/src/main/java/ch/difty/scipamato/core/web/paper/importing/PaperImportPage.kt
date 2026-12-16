@@ -57,12 +57,8 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         queue(Form<Unit>("form").apply { isMultiPart = true })
         queue(file)
         queue(BootstrapSelect("pmIdSource", pmIdSource, PmIdSource.entries, EnumChoiceRenderer(this)))
-        queue(newProcessingButton("analyse", Buttons.Type.Primary, file, results) { input, _ ->
-            risImportService.analyse(input, pmIdSource.getObject())
-        })
-        queue(newProcessingButton("import", Buttons.Type.Default, file, results) { input, fileName ->
-            risImportService.importPapers(input, pmIdSource.getObject(), fileName)
-        })
+        queue(newProcessingButton("analyse", Buttons.Type.Primary, file, results, importing = false))
+        queue(newProcessingButton("import", Buttons.Type.Default, file, results, importing = true))
         queue(results)
         queue(object : ListView<ImportRow>("records", rows) {
             override fun populateItem(item: ListItem<ImportRow>) {
@@ -86,11 +82,15 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         type: Buttons.Type,
         file: FileUploadField,
         results: WebMarkupContainer,
-        process: (InputStream, String) -> List<MappedPaper>,
+        importing: Boolean,
     ) = object : BootstrapAjaxButton(id, StringResourceModel("button.$id.label", this, null), type) {
         override fun onSubmit(target: AjaxRequestTarget) {
             val upload = file.fileUpload ?: return
-            rows.setObject(upload.inputStream.use { process(it, upload.clientFileName) }.map(::ImportRow))
+            val mapped = upload.inputStream.use {
+                if (importing) risImportService.importPapers(it, pmIdSource.getObject(), upload.clientFileName)
+                else risImportService.analyse(it, pmIdSource.getObject())
+            }
+            rows.setObject(mapped.map(::ImportRow))
             results.isVisible = true
             target.add(results)
             target.addChildren(page, FeedbackPanel::class.java)
