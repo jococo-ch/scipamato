@@ -219,7 +219,7 @@ public interface PaperRepository extends EntityRepository<Paper, Long, PaperFilt
      * @return optional with numbers of violated papers - if found
      */
     @NotNull
-    Optional<String> isDoiAlreadyAssigned(@NotNull String doi, @NotNull Long idOfCurrentPaper);
+    Optional<String> isDoiAlreadyAssigned(@NotNull String doi, @Nullable Long idOfCurrentPaper);
 
     /**
      * Checks if another (different id from idOfCurrentPaper) paper has the

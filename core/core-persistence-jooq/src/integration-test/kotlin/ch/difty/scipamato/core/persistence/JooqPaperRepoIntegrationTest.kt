@@ -597,6 +597,11 @@ internal open class JooqPaperRepoIntegrationTest {
     }
 
     @Test
+    fun isDoiAlreadyAssigned_withDoiInDb_andWithNewEntityWithNullId_countsAnyRecordFoundWithDoi() {
+        repo.isDoiAlreadyAssigned("10.1093/aje/kwu275", null).get() shouldBeEqualTo "1"
+    }
+
+    @Test
     fun isDoiAlreadyAssigned_withDoiNotInDb_reportsNoDuplicate() {
         repo.isDoiAlreadyAssigned("foobar", 1L).isPresent.shouldBeFalse()
     }
