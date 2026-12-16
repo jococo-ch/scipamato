@@ -69,7 +69,9 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 val row = item.modelObject
                 item.add(Label("lines", row.lines))
                 item.add(Label("title", row.title))
-                item.add(Label("status", StringResourceModel(row.statusKey(), this@PaperImportPage, null)))
+                val status = StringResourceModel(row.statusKey(), this@PaperImportPage, null)
+                (row.skipReason as? SkipReason.DuplicateInFile)?.let { status.setParameters("${it.firstLineNumber}–${it.lastLineNumber}") }
+                item.add(Label("status", status))
                 item.add(newPaperLink("paperLink", row.number))
                 item.add(object : ListView<Long>("duplicateLinks", (row.skipReason as? SkipReason.Duplicate)?.numbers ?: emptyList()) {
                     override fun populateItem(linkItem: ListItem<Long>) {
@@ -119,7 +121,7 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         SkipReason.NoTitle -> "NO_TITLE"
         SkipReason.NoAuthors -> "NO_AUTHORS"
         is SkipReason.Duplicate -> "DUPLICATE.${skipReason.field}"
-        is SkipReason.DuplicateInFile -> "DUPLICATE_IN_FILE"
+        is SkipReason.DuplicateInFile -> "DUPLICATE_IN_FILE.${skipReason.field}"
         null -> if (number != null) "SAVED" else "IMPORTABLE"
     }
 
