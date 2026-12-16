@@ -65,6 +65,11 @@ internal class RisPaperMapperTest : FunSpec({
         lines.toRisImportResults().map(mapperUsingAn::map).single().paper.pmId shouldBe 33471938
     }
 
+    test("a record without DB carries no exported number, even without a brand") {
+        val lines = sequenceOf("TY  - JOUR", "M1  - 9323", "ER  - ")
+        lines.toRisImportResults().map(mapper::map).single().exportedNumber shouldBe null
+    }
+
     test("skips a record without title") {
         val lines = sequenceOf("TY  - JOUR", "AU  - Pace,BS.", "ER  - ")
         lines.toRisImportResults().map(mapper::map).single().skipReason shouldBe SkipReason.NoTitle
