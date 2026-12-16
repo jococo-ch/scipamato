@@ -9,6 +9,9 @@ import ch.difty.scipamato.core.persistence.PaperService
 import jakarta.validation.Validator
 import org.springframework.stereotype.Service
 import java.io.InputStream
+import java.time.format.DateTimeFormatter
+
+private val provenanceTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
 /**
  * Imports papers from RIS files.
@@ -45,9 +48,15 @@ class KRisImportService(
         return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
             lines.toRisImportResults()
                 .map(mapper::map)
-                .map { mapped -> if (mapped.skipReason == null) mapped.copy(paper = save(mapped.paper)) else mapped }
+                .map { mapped -> if (mapped.skipReason == null) mapped.copy(paper = save(mapped.withProvenance(fileName))) else mapped }
                 .toList()
         }
+    }
+
+    private fun MappedPaper.withProvenance(fileName: String): Paper = paper.also {
+        val time = dateTimeService.currentDateTime.format(provenanceTimeFormat)
+        val header = "RIS import $time, file $fileName, lines $firstLineNumber\u2013$lastLineNumber"
+        it.intern = listOfNotNull(header, it.intern).joinToString("\n")
     }
 
     private fun save(paper: Paper): Paper {
