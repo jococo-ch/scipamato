@@ -71,6 +71,11 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 item.add(Label("title", row.title))
                 item.add(Label("status", StringResourceModel(row.statusKey(), this@PaperImportPage, null)))
                 item.add(newPaperLink("paperLink", row.number))
+                item.add(object : ListView<Long>("duplicateLinks", (row.skipReason as? SkipReason.Duplicate)?.numbers ?: emptyList()) {
+                    override fun populateItem(linkItem: ListItem<Long>) {
+                        linkItem.add(newPaperLink("duplicateLink", linkItem.modelObject))
+                    }
+                })
                 item.add(object : ListView<FindingRow>("findings", row.findings) {
                     override fun populateItem(findingItem: ListItem<FindingRow>) {
                         findingItem.add(Label("finding", findingItem.modelObject.text()))
