@@ -153,4 +153,13 @@ internal class KRisImportServiceTest : FunSpec({
         service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().findings.filterIsInstance<Finding.PossibleDuplicate>() shouldBe
             listOf(Finding.PossibleDuplicate(listOf(12L)))
     }
+
+    test("analysing does not flag a paper whose first author only contains the one of the record") {
+        every { paperService.findPageByFilter(any(), any()) } returns listOf(
+            Paper().apply { number = 12L; firstAuthor = "Pacelli"; publicationYear = 2021; title = "First" },
+        )
+        val ris = "TY  - JOUR\nTI  - First\nAU  - Pace,BS.\nPY  - 2021\nER  - \n"
+        service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().findings.filterIsInstance<Finding.PossibleDuplicate>() shouldBe
+            emptyList()
+    }
 })
