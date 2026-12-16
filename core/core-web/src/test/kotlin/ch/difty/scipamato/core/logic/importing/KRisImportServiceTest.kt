@@ -37,6 +37,9 @@ internal class KRisImportServiceTest : FunSpec({
         every { paperService.findLowestFreeNumberStartingFrom(8L) } returns 4711L
         every { dateTimeService.currentDateTime } returns LocalDateTime.parse("2026-12-16T10:15:42")
         every { paperService.hasDuplicateFieldNextToCurrent(any(), any(), null) } returns Optional.empty()
+        every { applicationProperties.brand } returns "SciPaMaTo"
+        every { applicationProperties.defaultLocalization } returns "en"
+        every { paperService.findByNumber(any(), any()) } returns Optional.empty()
     }
 
     test("analysing the export of the sample database maps all six records") {
@@ -76,5 +79,12 @@ internal class KRisImportServiceTest : FunSpec({
         val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nDO  - 10.1000/xyz\nER  - \n"
         service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().skipReason shouldBe
             SkipReason.Duplicate(SkipReason.Duplicate.Field.DOI, listOf(5L, 7L))
+    }
+
+    test("analysing skips a record exported by this SciPaMaTo whose number exists") {
+        every { paperService.findByNumber(9323L, "en") } returns Optional.of(Paper())
+        val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nM1  - 9323\nDB  - SciPaMaTo\nER  - \n"
+        service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().skipReason shouldBe
+            SkipReason.Duplicate(SkipReason.Duplicate.Field.NUMBER, listOf(9323L))
     }
 })
