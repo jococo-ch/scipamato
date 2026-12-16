@@ -73,6 +73,7 @@ class KRisImportService(
     private fun MappedPaper.identifiers(): List<Pair<SkipReason.Duplicate.Field, Any>> = listOfNotNull(
         paper.pmId?.let { SkipReason.Duplicate.Field.PMID to it },
         paper.doi?.let { SkipReason.Duplicate.Field.DOI to it },
+        exportedNumber?.let { SkipReason.Duplicate.Field.NUMBER to it },
     )
 
     private fun MappedPaper.inFileDuplicate(seen: Map<Pair<SkipReason.Duplicate.Field, Any>, MappedPaper>): SkipReason? =
