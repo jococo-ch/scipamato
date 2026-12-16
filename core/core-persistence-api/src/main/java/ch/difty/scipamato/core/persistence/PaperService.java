@@ -203,9 +203,9 @@ public interface PaperService extends EntityService<Long, Paper, PaperFilter> {
      * @param fieldValue
      *     the field value that should not occur in other papers
      * @param idOfCurrentPaper
-     *     the id of the current paper
+     *     the id of the current paper, null for a paper that has not been saved yet
      * @return optional of numbers of violated papers
      */
     @NotNull
-    Optional<String> hasDuplicateFieldNextToCurrent(@NotNull String fieldName, @Nullable Object fieldValue, @NotNull Long idOfCurrentPaper);
+    Optional<String> hasDuplicateFieldNextToCurrent(@NotNull String fieldName, @Nullable Object fieldValue, @Nullable Long idOfCurrentPaper);
 }
