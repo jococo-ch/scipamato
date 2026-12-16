@@ -58,8 +58,15 @@ class KRisImportService(
     ): List<MappedPaper> {
         val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource)
         return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
-            lines.toRisImportResults().map(mapper::map).map(handle).toList()
+            lines.toRisImportResults().map(mapper::map).map { it.checkedForDuplicates() }.map(handle).toList()
         }
+    }
+
+    private fun MappedPaper.checkedForDuplicates(): MappedPaper {
+        if (skipReason != null) return this
+        return paperService.hasDuplicateFieldNextToCurrent("pmId", paper.pmId, null)
+            .map { copy(skipReason = SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, it.split(',').map(String::toLong))) }
+            .orElse(this)
     }
 
     private fun MappedPaper.withProvenance(fileName: String): Paper = paper.also {
