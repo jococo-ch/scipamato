@@ -3,6 +3,7 @@ package ch.difty.scipamato.core.logic.importing
 import ch.difty.scipamato.common.DateTimeService
 import ch.difty.scipamato.core.config.ApplicationCoreProperties
 import ch.difty.scipamato.core.entity.Paper
+import ch.difty.scipamato.core.entity.search.PaperFilter
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 import ch.difty.scipamato.core.logic.parsing.AuthorParserStrategy
 import ch.difty.scipamato.core.persistence.PaperService
@@ -122,5 +123,16 @@ internal class KRisImportServiceTest : FunSpec({
         val mapped = service.analyse(ris.byteInputStream(), PmIdSource.NONE).single()
         mapped.skipReason shouldBe null
         mapped.findings.filterIsInstance<Finding.PossibleDuplicate>() shouldBe listOf(Finding.PossibleDuplicate(listOf(12L)))
+    }
+
+    test("analysing looks for possible duplicates among the papers of the same first author and year") {
+        val ris = "TY  - JOUR\nTI  - First\nAU  - Pace,BS.\nPY  - 2021\nER  - \n"
+        service.analyse(ris.byteInputStream(), PmIdSource.NONE)
+        verify {
+            paperService.findPageByFilter(
+                match<PaperFilter> { it.authorMask == "Pace" && it.publicationYearFrom == 2021 && it.publicationYearUntil == 2021 },
+                any(),
+            )
+        }
     }
 })
