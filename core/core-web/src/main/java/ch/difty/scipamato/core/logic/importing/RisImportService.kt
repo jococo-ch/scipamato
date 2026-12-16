@@ -10,6 +10,7 @@ import jakarta.validation.Validator
 import org.springframework.stereotype.Service
 import java.io.InputStream
 import java.time.format.DateTimeFormatter
+import kotlin.jvm.optionals.getOrNull
 
 private val provenanceTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
@@ -62,12 +63,14 @@ class KRisImportService(
         }
     }
 
-    private fun MappedPaper.checkedForDuplicates(): MappedPaper {
-        if (skipReason != null) return this
-        return paperService.hasDuplicateFieldNextToCurrent("pmId", paper.pmId, null)
-            .map { copy(skipReason = SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, it.split(',').map(String::toLong))) }
-            .orElse(this)
-    }
+    private fun MappedPaper.checkedForDuplicates(): MappedPaper =
+        takeIf { skipReason == null }
+            ?.let { existingNumbers("pmId", paper.pmId) }
+            ?.let { copy(skipReason = SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, it)) }
+            ?: this
+
+    private fun existingNumbers(fieldName: String, value: Any?): List<Long>? =
+        paperService.hasDuplicateFieldNextToCurrent(fieldName, value, null).getOrNull()?.split(',')?.map(String::toLong)
 
     private fun MappedPaper.withProvenance(fileName: String): Paper = paper.also {
         val time = dateTimeService.currentDateTime.format(provenanceTimeFormat)
