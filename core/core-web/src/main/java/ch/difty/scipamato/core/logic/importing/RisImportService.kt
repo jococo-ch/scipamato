@@ -57,7 +57,7 @@ class KRisImportService(
         pmIdSource: PmIdSource,
         handle: (MappedPaper) -> MappedPaper,
     ): List<MappedPaper> {
-        val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource)
+        val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource, applicationProperties.brand)
         return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
             lines.toRisImportResults().map(mapper::map).map { it.checkedForDuplicates() }.map(handle).toList()
         }
@@ -72,6 +72,8 @@ class KRisImportService(
     private fun MappedPaper.existingDuplicate(): SkipReason.Duplicate? =
         existingNumbers("pmId", paper.pmId)?.let { SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, it) }
             ?: existingNumbers("doi", paper.doi)?.let { SkipReason.Duplicate(SkipReason.Duplicate.Field.DOI, it) }
+            ?: exportedNumber?.takeIf { paperService.findByNumber(it, applicationProperties.defaultLocalization).isPresent }
+                ?.let { SkipReason.Duplicate(SkipReason.Duplicate.Field.NUMBER, listOf(it)) }
 
     private fun existingNumbers(fieldName: String, value: Any?): List<Long>? =
         paperService.hasDuplicateFieldNextToCurrent(fieldName, value, null).getOrNull()?.split(',')?.map(String::toLong)

@@ -23,11 +23,13 @@ private val mappedTags = setOf(
 /**
  * Maps a [RisImportResult] (a RIS record as imported by KRis) to a [MappedPaper].
  * The PubMed ID is taken from the tag defined by [pmIdSource].
+ * A record exported by the SciPaMaTo instance of the [brand] carries the [MappedPaper.exportedNumber].
  */
 class RisPaperMapper(
     private val authorParserFactory: AuthorParserFactory,
     private val validator: Validator,
     private val pmIdSource: PmIdSource = PmIdSource.NONE,
+    private val brand: String? = null,
 ) {
 
     fun map(result: RisImportResult): MappedPaper = with(result.record) {
@@ -37,6 +39,7 @@ class RisPaperMapper(
             findings = result.problems.map { Finding.Kris(it) } + mappingFindings(),
             firstLineNumber = result.firstLineNumber,
             lastLineNumber = result.lastLineNumber,
+            exportedNumber = miscellaneous1?.toLongOrNull()?.takeIf { databaseName == brand },
         )
     }
 
@@ -110,6 +113,7 @@ private fun RisRecord.location(): String? {
 
 /**
  * The [paper] mapped from a RIS record. A [skipReason] other than null means the paper must not be imported.
+ * [exportedNumber] is the number of the paper in this SciPaMaTo instance if the record was exported from it.
  */
 data class MappedPaper(
     val paper: Paper,
@@ -117,6 +121,7 @@ data class MappedPaper(
     val findings: List<Finding> = emptyList(),
     val firstLineNumber: Int = 0,
     val lastLineNumber: Int = 0,
+    val exportedNumber: Long? = null,
 )
 
 /**
