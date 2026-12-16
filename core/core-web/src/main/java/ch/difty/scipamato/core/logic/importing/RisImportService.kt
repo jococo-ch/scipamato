@@ -58,21 +58,25 @@ class KRisImportService(
         handle: (MappedPaper) -> MappedPaper,
     ): List<MappedPaper> {
         val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource, applicationProperties.brand)
-        val seenPmIds = mutableMapOf<Int, MappedPaper>()
+        val seen = mutableMapOf<Pair<SkipReason.Duplicate.Field, Any>, MappedPaper>()
         return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
-            lines.toRisImportResults().map(mapper::map).map { it.checkedForDuplicates(seenPmIds) }.map(handle).toList()
+            lines.toRisImportResults().map(mapper::map).map { it.checkedForDuplicates(seen) }.map(handle).toList()
         }
     }
 
-    private fun MappedPaper.checkedForDuplicates(seenPmIds: MutableMap<Int, MappedPaper>): MappedPaper {
-        val duplicate = if (skipReason == null) inFileDuplicate(seenPmIds) ?: existingDuplicate() else null
-        if (skipReason == null && duplicate == null) paper.pmId?.let { seenPmIds[it] = this }
+    private fun MappedPaper.checkedForDuplicates(seen: MutableMap<Pair<SkipReason.Duplicate.Field, Any>, MappedPaper>): MappedPaper {
+        val duplicate = if (skipReason == null) inFileDuplicate(seen) ?: existingDuplicate() else null
+        if (skipReason == null && duplicate == null) identifiers().forEach { seen[it] = this }
         return duplicate?.let { copy(skipReason = it) } ?: this
     }
 
-    private fun MappedPaper.inFileDuplicate(seenPmIds: Map<Int, MappedPaper>): SkipReason? =
-        paper.pmId?.let(seenPmIds::get)
-            ?.let { SkipReason.DuplicateInFile(SkipReason.Duplicate.Field.PMID, it.firstLineNumber, it.lastLineNumber) }
+    private fun MappedPaper.identifiers(): List<Pair<SkipReason.Duplicate.Field, Any>> = listOfNotNull(
+        paper.pmId?.let { SkipReason.Duplicate.Field.PMID to it },
+        paper.doi?.let { SkipReason.Duplicate.Field.DOI to it },
+    )
+
+    private fun MappedPaper.inFileDuplicate(seen: Map<Pair<SkipReason.Duplicate.Field, Any>, MappedPaper>): SkipReason? =
+        identifiers().firstNotNullOfOrNull { id -> seen[id]?.let { SkipReason.DuplicateInFile(id.first, it.firstLineNumber, it.lastLineNumber) } }
 
     private fun MappedPaper.existingDuplicate(): SkipReason.Duplicate? =
         existingNumbers("pmId", paper.pmId)?.let { SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, it) }
