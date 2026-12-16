@@ -1,12 +1,15 @@
 package ch.difty.scipamato.core.web.paper.importing
 
 import ch.difty.scipamato.core.auth.Roles
+import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.importing.Finding
 import ch.difty.scipamato.core.logic.importing.MappedPaper
 import ch.difty.scipamato.core.logic.importing.PmIdSource
 import ch.difty.scipamato.core.logic.importing.RisImportService
 import ch.difty.scipamato.core.logic.importing.SkipReason
+import ch.difty.scipamato.core.persistence.PaperService
 import ch.difty.scipamato.core.web.common.BasePage
+import ch.difty.scipamato.core.web.paper.entry.PaperEntryPage
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapAjaxButton
 import de.agilecoders.wicket.core.markup.html.bootstrap.button.Buttons
 import de.agilecoders.wicket.extensions.markup.html.bootstrap.form.select.BootstrapSelect
@@ -36,6 +39,9 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
 
     @SpringBean
     private lateinit var risImportService: RisImportService
+
+    @SpringBean
+    private lateinit var paperService: PaperService
 
     private val rows = ListModel<ImportRow>(mutableListOf())
     private val pmIdSource = Model.of(PmIdSource.NONE)
@@ -93,7 +99,10 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 val statusKey = "status.${row.skipReason?.name ?: if (row.number != null) "SAVED" else "IMPORTABLE"}"
                 item.add(Label("status", StringResourceModel(statusKey, this@PaperImportPage, null)))
                 item.add(object : Link<Unit>("paperLink") {
-                    override fun onClick() = Unit
+                    override fun onClick() {
+                        val paper = paperService.findByNumber(row.number ?: 0, languageCode).orElse(Paper())
+                        setResponsePage(PaperEntryPage(Model.of(paper), page.pageReference))
+                    }
                 }.apply {
                     add(Label("number", "#${row.number}"))
                     isVisible = row.number != null
