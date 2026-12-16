@@ -76,6 +76,18 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     }
 
     @Test
+    fun analysingAFile_showsWhichFieldOfASkippedRecordIsADuplicate() {
+        analyse(
+            MappedPaper(Paper().apply { title = "T" }, skipReason = SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, listOf(3L))),
+            MappedPaper(Paper().apply { title = "T" }, skipReason = SkipReason.Duplicate(SkipReason.Duplicate.Field.DOI, listOf(5L))),
+            MappedPaper(Paper().apply { title = "T" }, skipReason = SkipReason.Duplicate(SkipReason.Duplicate.Field.NUMBER, listOf(9L))),
+        )
+        tester.assertLabel("results:records:0:status", "skipped: PMID already assigned to")
+        tester.assertLabel("results:records:1:status", "skipped: DOI already assigned to")
+        tester.assertLabel("results:records:2:status", "skipped: already present as")
+    }
+
+    @Test
     fun analysingAFile_showsTheFindingsOfARecord() {
         val unknownTag = RisImportProblem(RisImportProblem.Kind.UNKNOWN_TAG, 3, "XY", "unknown", "message")
         analyse(
