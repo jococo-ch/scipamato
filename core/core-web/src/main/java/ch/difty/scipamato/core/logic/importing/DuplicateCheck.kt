@@ -1,5 +1,8 @@
 package ch.difty.scipamato.core.logic.importing
 
+import ch.difty.scipamato.common.persistence.paging.PaginationRequest
+import ch.difty.scipamato.common.persistence.paging.Sort
+import ch.difty.scipamato.core.entity.search.PaperFilter
 import ch.difty.scipamato.core.logic.importing.SkipReason.Duplicate.Field
 import ch.difty.scipamato.core.persistence.PaperService
 import kotlin.jvm.optionals.getOrNull
@@ -19,7 +22,12 @@ internal class DuplicateCheck(private val paperService: PaperService, private va
         if (mapped.skipReason != null) return mapped
         val duplicate = mapped.inFileDuplicate() ?: mapped.existingDuplicate()
         if (duplicate == null) mapped.identifiers().forEach { seen[it] = mapped }
-        return duplicate?.let { mapped.copy(skipReason = it) } ?: mapped
+        return duplicate?.let { mapped.copy(skipReason = it) } ?: mapped.withPossibleDuplicates()
+    }
+
+    private fun MappedPaper.withPossibleDuplicates(): MappedPaper {
+        val numbers = paperService.findPageByFilter(PaperFilter(), PaginationRequest(Sort.Direction.ASC, "number")).mapNotNull { it.number }
+        return if (numbers.isEmpty()) this else copy(findings = findings + Finding.PossibleDuplicate(numbers))
     }
 
     private fun MappedPaper.identifiers(): List<Pair<Field, Any>> = listOfNotNull(
