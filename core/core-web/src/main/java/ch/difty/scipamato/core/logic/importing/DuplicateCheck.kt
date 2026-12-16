@@ -2,6 +2,7 @@ package ch.difty.scipamato.core.logic.importing
 
 import ch.difty.scipamato.common.persistence.paging.PaginationRequest
 import ch.difty.scipamato.common.persistence.paging.Sort
+import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.entity.search.PaperFilter
 import ch.difty.scipamato.core.logic.importing.SkipReason.Duplicate.Field
 import ch.difty.scipamato.core.persistence.PaperService
@@ -32,7 +33,7 @@ internal class DuplicateCheck(private val paperService: PaperService, private va
             publicationYearUntil = paper.publicationYear
         }
         val numbers = paperService.findPageByFilter(filter, PaginationRequest(Sort.Direction.ASC, "number"))
-            .filter { it.firstAuthor.equals(paper.firstAuthor, ignoreCase = true) && it.title.normalised() == paper.title.normalised() }
+            .filter { it.similarityKey() == paper.similarityKey() }
             .mapNotNull { it.number }
         return if (numbers.isEmpty()) this else copy(findings = findings + Finding.PossibleDuplicate(numbers))
     }
@@ -57,5 +58,7 @@ internal class DuplicateCheck(private val paperService: PaperService, private va
     private fun existingNumbers(fieldName: String, value: Any?): List<Long>? =
         paperService.hasDuplicateFieldNextToCurrent(fieldName, value, null).getOrNull()?.split(',')?.map(String::toLong)
 }
+
+private fun Paper.similarityKey() = Triple(firstAuthor?.lowercase(), publicationYear, title.normalised())
 
 private fun String?.normalised(): String = orEmpty().filter(Char::isLetterOrDigit).lowercase()
