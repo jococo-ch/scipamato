@@ -95,6 +95,12 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     }
 
     @Test
+    fun analysingAFile_showsTheFieldAndTheLinesOfTheRecordARecordDuplicatesInTheFile() {
+        analyse(MappedPaper(Paper().apply { title = "T" }, skipReason = SkipReason.DuplicateInFile(SkipReason.Duplicate.Field.PMID, 1, 5)))
+        tester.assertLabel("results:records:0:status", "skipped: same PMID as in lines 1–5")
+    }
+
+    @Test
     fun analysingAFile_showsTheFindingsOfARecord() {
         val unknownTag = RisImportProblem(RisImportProblem.Kind.UNKNOWN_TAG, 3, "XY", "unknown", "message")
         analyse(
