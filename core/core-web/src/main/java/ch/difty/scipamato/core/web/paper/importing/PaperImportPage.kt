@@ -66,15 +66,11 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 item.add(Label("title", row.title))
                 item.add(Label("status", row.status()))
                 item.add(newPaperLink("paperLink", row.number))
-                item.add(newDuplicateLinks("duplicateLinks", row))
+                item.add(newPaperLinks("duplicateLinks", "duplicateLink", (row.skipReason as? SkipReason.Duplicate)?.numbers ?: emptyList()))
                 item.add(object : ListView<FindingRow>("findings", row.findings) {
                     override fun populateItem(findingItem: ListItem<FindingRow>) {
                         findingItem.add(Label("finding", findingItem.modelObject.text()))
-                        findingItem.add(object : ListView<Long>("findingLinks", findingItem.modelObject.numbers) {
-                            override fun populateItem(linkItem: ListItem<Long>) {
-                                linkItem.add(newPaperLink("findingLink", linkItem.modelObject))
-                            }
-                        })
+                        findingItem.add(newPaperLinks("findingLinks", "findingLink", findingItem.modelObject.numbers))
                     }
                 })
             }
@@ -126,10 +122,10 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         (skipReason as? SkipReason.DuplicateInFile)?.let { setParameters(lines(it.firstLineNumber, it.lastLineNumber)) }
     }
 
-    private fun newDuplicateLinks(id: String, row: ImportRow) =
-        object : ListView<Long>(id, (row.skipReason as? SkipReason.Duplicate)?.numbers ?: emptyList()) {
+    private fun newPaperLinks(id: String, linkId: String, numbers: List<Long>) =
+        object : ListView<Long>(id, numbers) {
             override fun populateItem(item: ListItem<Long>) {
-                item.add(newPaperLink("duplicateLink", item.modelObject))
+                item.add(newPaperLink(linkId, item.modelObject))
             }
         }
 
