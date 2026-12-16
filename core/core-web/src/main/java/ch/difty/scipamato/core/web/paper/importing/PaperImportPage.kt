@@ -114,6 +114,7 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         SkipReason.NoTitle -> "NO_TITLE"
         SkipReason.NoAuthors -> "NO_AUTHORS"
         is SkipReason.Duplicate -> "DUPLICATE"
+        is SkipReason.DuplicateInFile -> "DUPLICATE_IN_FILE"
         null -> if (number != null) "SAVED" else "IMPORTABLE"
     }
 

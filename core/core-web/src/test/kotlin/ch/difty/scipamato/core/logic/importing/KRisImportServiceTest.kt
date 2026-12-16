@@ -87,4 +87,10 @@ internal class KRisImportServiceTest : FunSpec({
         service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().skipReason shouldBe
             SkipReason.Duplicate(SkipReason.Duplicate.Field.NUMBER, listOf(9323L))
     }
+
+    test("analysing skips a record whose PMID occurs in an earlier record of the file") {
+        val record = "TY  - JOUR\nTI  - First\nAU  - A,B.\nID  - 123\nER  - \n"
+        service.analyse("$record\n$record".byteInputStream(), PmIdSource.ID).map { it.skipReason } shouldBe
+            listOf(null, SkipReason.DuplicateInFile(SkipReason.Duplicate.Field.PMID, 1, 5))
+    }
 })

@@ -141,4 +141,7 @@ sealed interface SkipReason : Serializable {
         /** The field identifying a paper. */
         enum class Field { PMID, DOI, NUMBER }
     }
+
+    /** The [field] of the record equals the one of the earlier record of the file in lines [firstLineNumber] to [lastLineNumber]. */
+    data class DuplicateInFile(val field: Duplicate.Field, val firstLineNumber: Int, val lastLineNumber: Int) : SkipReason
 }
