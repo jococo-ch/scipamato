@@ -25,6 +25,16 @@ sealed interface Finding {
         override val rawValue: String get() = ""
     }
 
+    /**
+     * The record has the first author, publication year and title of the earlier record of the file
+     * in lines [firstLineNumber] to [lastLineNumber].
+     */
+    data class PossibleDuplicateInFile(val firstLineNumber: Int, val lastLineNumber: Int) : Finding {
+        override val lineNumber: Int? get() = null
+        override val tag: String get() = "TI"
+        override val rawValue: String get() = ""
+    }
+
     /** A finding of the [kind] made by SciPaMaTo while mapping the RIS record to a paper. */
     data class Mapping(val kind: Kind, override val tag: String, override val rawValue: String) : Finding {
         override val lineNumber: Int? get() = null

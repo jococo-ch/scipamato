@@ -162,4 +162,12 @@ internal class KRisImportServiceTest : FunSpec({
         service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().findings.filterIsInstance<Finding.PossibleDuplicate>() shouldBe
             emptyList()
     }
+
+    test("analysing flags a record with first author, year and title of an earlier record of the file as possible duplicate") {
+        val record = "TY  - JOUR\nTI  - First\nAU  - Pace,BS.\nPY  - 2021\nER  - \n"
+        val mapped = service.analyse("$record\n$record".byteInputStream(), PmIdSource.NONE)
+        mapped.map { it.skipReason } shouldBe listOf(null, null)
+        mapped.map { it.findings.filterIsInstance<Finding.PossibleDuplicateInFile>() } shouldBe
+            listOf(emptyList(), listOf(Finding.PossibleDuplicateInFile(1, 5)))
+    }
 })
