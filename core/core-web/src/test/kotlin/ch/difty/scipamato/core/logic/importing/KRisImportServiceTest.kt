@@ -105,4 +105,11 @@ internal class KRisImportServiceTest : FunSpec({
         service.analyse("$record\n$record".byteInputStream(), PmIdSource.NONE).map { it.skipReason } shouldBe
             listOf(null, SkipReason.DuplicateInFile(SkipReason.Duplicate.Field.NUMBER, 1, 6))
     }
+
+    test("importing does not save a record whose PMID is assigned to an existing paper") {
+        every { paperService.hasDuplicateFieldNextToCurrent("pmId", 123, null) } returns Optional.of("3")
+        val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nID  - 123\nER  - \n"
+        service.importPapers(ris.byteInputStream(), PmIdSource.ID, "test.ris")
+        verify(exactly = 0) { paperService.saveOrUpdate(any<Paper>()) }
+    }
 })
