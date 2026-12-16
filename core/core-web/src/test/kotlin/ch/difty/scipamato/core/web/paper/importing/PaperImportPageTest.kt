@@ -88,6 +88,13 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     }
 
     @Test
+    fun analysingAFile_showsTheNumbersOfThePapersARecordDuplicates() {
+        analyse(MappedPaper(Paper().apply { title = "T" }, skipReason = SkipReason.Duplicate(SkipReason.Duplicate.Field.DOI, listOf(5L, 7L))))
+        tester.assertLabel("results:records:0:duplicateLinks:0:duplicateLink:number", "#5")
+        tester.assertLabel("results:records:0:duplicateLinks:1:duplicateLink:number", "#7")
+    }
+
+    @Test
     fun analysingAFile_showsTheFindingsOfARecord() {
         val unknownTag = RisImportProblem(RisImportProblem.Kind.UNKNOWN_TAG, 3, "XY", "unknown", "message")
         analyse(
