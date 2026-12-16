@@ -20,6 +20,9 @@ import de.agilecoders.wicket.extensions.markup.html.bootstrap.form.select.Bootst
 import org.apache.wicket.markup.html.form.upload.FileUploadField
 import org.apache.wicket.request.mapper.parameter.PageParameters
 import org.junit.jupiter.api.Test
+import org.amshove.kluent.shouldBeNull
+import java.io.ByteArrayOutputStream
+import java.io.ObjectOutputStream
 import java.util.Optional
 import org.apache.wicket.util.file.File
 
@@ -151,6 +154,13 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
 
         tester.assertRenderedPage(PaperEntryPage::class.java)
         verify { paperServiceMock.findByNumber(4711L, any()) }
+    }
+
+    @Test
+    fun analysingAFile_keepsThePageSerializable() {
+        analyse(MappedPaper(Paper().apply { title = "T" }))
+        runCatching { ObjectOutputStream(ByteArrayOutputStream()).use { it.writeObject(tester.lastRenderedPage) } }
+            .exceptionOrNull().shouldBeNull()
     }
 
     @Test
