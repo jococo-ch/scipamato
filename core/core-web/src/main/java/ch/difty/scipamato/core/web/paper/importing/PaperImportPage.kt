@@ -70,6 +70,11 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 item.add(object : ListView<FindingRow>("findings", row.findings) {
                     override fun populateItem(findingItem: ListItem<FindingRow>) {
                         findingItem.add(Label("finding", findingItem.modelObject.text()))
+                        findingItem.add(object : ListView<Long>("findingLinks", findingItem.modelObject.numbers) {
+                            override fun populateItem(linkItem: ListItem<Long>) {
+                                linkItem.add(newPaperLink("findingLink", linkItem.modelObject))
+                            }
+                        })
                     }
                 })
             }
@@ -175,7 +180,13 @@ data class ImportRow(
 /**
  * One [Finding] of an analysed RIS record as shown on the [PaperImportPage], the [kind] as name of the enum.
  */
-data class FindingRow(val lineNumber: Int?, val tag: String, val kind: String, val rawValue: String) : Serializable {
+data class FindingRow(
+    val lineNumber: Int?,
+    val tag: String,
+    val kind: String,
+    val rawValue: String,
+    val numbers: List<Long> = emptyList(),
+) : Serializable {
     constructor(finding: Finding) : this(
         finding.lineNumber,
         finding.tag,
@@ -186,6 +197,7 @@ data class FindingRow(val lineNumber: Int?, val tag: String, val kind: String, v
             is Finding.PossibleDuplicateInFile -> "POSSIBLE_DUPLICATE_IN_FILE"
         },
         finding.rawValue,
+        (finding as? Finding.PossibleDuplicate)?.numbers ?: emptyList(),
     )
 
     companion object {
