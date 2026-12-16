@@ -1,6 +1,7 @@
 package ch.difty.scipamato.core.logic.importing
 
 import ch.difty.kris.toRisImportResults
+import ch.difty.scipamato.common.DateTimeService
 import ch.difty.scipamato.core.config.ApplicationCoreProperties
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
@@ -36,6 +37,7 @@ class KRisImportService(
     private val validator: Validator,
     private val paperService: PaperService,
     private val applicationProperties: ApplicationCoreProperties,
+    private val dateTimeService: DateTimeService,
 ) : RisImportService {
 
     override fun importPapers(input: InputStream, pmIdSource: PmIdSource, fileName: String): List<MappedPaper> {

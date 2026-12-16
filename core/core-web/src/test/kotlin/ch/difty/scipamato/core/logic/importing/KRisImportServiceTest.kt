@@ -1,5 +1,6 @@
 package ch.difty.scipamato.core.logic.importing
 
+import ch.difty.scipamato.common.DateTimeService
 import ch.difty.scipamato.core.config.ApplicationCoreProperties
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
@@ -12,17 +13,20 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import jakarta.validation.Validation
+import java.time.LocalDateTime
 
 internal class KRisImportServiceTest : FunSpec({
 
     val paperService = mockk<PaperService>()
     val applicationProperties = mockk<ApplicationCoreProperties>()
+    val dateTimeService = mockk<DateTimeService>()
 
     val service = KRisImportService(
         AuthorParserFactory.create(AuthorParserStrategy.PUBMED),
         Validation.buildDefaultValidatorFactory().validator,
         paperService,
         applicationProperties,
+        dateTimeService,
     )
 
     beforeTest {
@@ -30,6 +34,7 @@ internal class KRisImportServiceTest : FunSpec({
         every { paperService.saveOrUpdate(any()) } answers { firstArg() }
         every { applicationProperties.minimumPaperNumberToBeRecycled } returns 8L
         every { paperService.findLowestFreeNumberStartingFrom(8L) } returns 4711L
+        every { dateTimeService.currentDateTime } returns LocalDateTime.parse("2026-12-16T10:15:42")
     }
 
     test("analysing the export of the sample database maps all six records") {
@@ -49,5 +54,11 @@ internal class KRisImportServiceTest : FunSpec({
     test("importing assigns the lowest free paper number") {
         val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nER  - \n"
         service.importPapers(ris.byteInputStream(), PmIdSource.NONE, "test.ris").single().paper.number shouldBe 4711L
+    }
+
+    test("importing notes the provenance in intern, followed by the unmapped tags") {
+        val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nN1  - A note\nER  - \n"
+        service.importPapers(ris.byteInputStream(), PmIdSource.NONE, "test.ris").single().paper.intern shouldBe
+            "RIS import 2026-12-16 10:15, file test.ris, lines 1\u20135\nN1  - A note"
     }
 })
