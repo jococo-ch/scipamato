@@ -66,8 +66,8 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     fun analysingAFile_showsWhetherTheRecordIsImportableOrSkipped() {
         analyse(
             MappedPaper(Paper().apply { title = "T" }),
-            MappedPaper(Paper(), skipReason = SkipReason.NO_TITLE),
-            MappedPaper(Paper().apply { title = "T" }, skipReason = SkipReason.NO_AUTHORS),
+            MappedPaper(Paper(), skipReason = SkipReason.NoTitle),
+            MappedPaper(Paper().apply { title = "T" }, skipReason = SkipReason.NoAuthors),
         )
         tester.assertLabel("results:records:0:status", "importable")
         tester.assertLabel("results:records:1:status", "skipped: no title")
@@ -97,7 +97,7 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     fun importingAFile_showsTheNumberOfTheSavedPaper() {
         every { risImportServiceMock.importPapers(any(), PmIdSource.ID, any()) } returns listOf(
             MappedPaper(Paper().apply { id = 5L; number = 4711L; title = "T" }),
-            MappedPaper(Paper(), skipReason = SkipReason.NO_TITLE),
+            MappedPaper(Paper(), skipReason = SkipReason.NoTitle),
         )
         tester.startPage(makePage())
         val formTester = tester.newFormTesterSameOrigin("form")

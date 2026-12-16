@@ -69,8 +69,7 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 val row = item.modelObject
                 item.add(Label("lines", row.lines))
                 item.add(Label("title", row.title))
-                val statusKey = "status.${row.skipReason?.name ?: if (row.number != null) "SAVED" else "IMPORTABLE"}"
-                item.add(Label("status", StringResourceModel(statusKey, this@PaperImportPage, null)))
+                item.add(Label("status", StringResourceModel(row.statusKey(), this@PaperImportPage, null)))
                 item.add(newPaperLink("paperLink", row.number))
                 item.add(object : ListView<FindingRow>("findings", row.findings) {
                     override fun populateItem(findingItem: ListItem<FindingRow>) {
@@ -109,6 +108,12 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
     }.apply {
         add(Label("number", "#$number"))
         isVisible = number != null
+    }
+
+    private fun ImportRow.statusKey(): String = "status." + when (skipReason) {
+        SkipReason.NoTitle -> "NO_TITLE"
+        SkipReason.NoAuthors -> "NO_AUTHORS"
+        null -> if (number != null) "SAVED" else "IMPORTABLE"
     }
 
     private fun FindingRow.text(): String = listOfNotNull(

@@ -67,12 +67,12 @@ internal class RisPaperMapperTest : FunSpec({
 
     test("skips a record without title") {
         val lines = sequenceOf("TY  - JOUR", "AU  - Pace,BS.", "ER  - ")
-        lines.toRisImportResults().map(mapper::map).single().skipReason shouldBe SkipReason.NO_TITLE
+        lines.toRisImportResults().map(mapper::map).single().skipReason shouldBe SkipReason.NoTitle
     }
 
     test("skips a record without authors") {
         val lines = sequenceOf("TY  - JOUR", "TI  - A title", "ER  - ")
-        lines.toRisImportResults().map(mapper::map).single().skipReason shouldBe SkipReason.NO_AUTHORS
+        lines.toRisImportResults().map(mapper::map).single().skipReason shouldBe SkipReason.NoAuthors
     }
 
     test("reports a KRis problem as finding with line number and tag") {

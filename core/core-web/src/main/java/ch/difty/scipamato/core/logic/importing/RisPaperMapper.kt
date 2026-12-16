@@ -7,6 +7,7 @@ import ch.difty.kris.domain.RisType
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 import jakarta.validation.Validator
+import java.io.Serializable
 
 private const val YEAR_DIGITS = 4
 
@@ -81,8 +82,8 @@ class RisPaperMapper(
 }
 
 private fun RisRecord.skipReason(): SkipReason? = when {
-    title.isNullOrBlank() -> SkipReason.NO_TITLE
-    authors.isEmpty() -> SkipReason.NO_AUTHORS
+    title.isNullOrBlank() -> SkipReason.NoTitle
+    authors.isEmpty() -> SkipReason.NoAuthors
     else -> null
 }
 
@@ -121,10 +122,11 @@ data class MappedPaper(
 /**
  * The reason a RIS record is not imported.
  */
-enum class SkipReason {
+sealed interface SkipReason : Serializable {
+
     /** The record has no title. */
-    NO_TITLE,
+    data object NoTitle : SkipReason
 
     /** The record has no authors. */
-    NO_AUTHORS,
+    data object NoAuthors : SkipReason
 }
