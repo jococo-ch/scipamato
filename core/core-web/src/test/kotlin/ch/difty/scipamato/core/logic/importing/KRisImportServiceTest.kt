@@ -40,6 +40,7 @@ internal class KRisImportServiceTest : FunSpec({
         every { applicationProperties.brand } returns "SciPaMaTo"
         every { applicationProperties.defaultLocalization } returns "en"
         every { paperService.findByNumber(any(), any()) } returns Optional.empty()
+        every { paperService.findPageByFilter(any(), any()) } returns emptyList()
     }
 
     test("analysing the export of the sample database maps all six records") {
@@ -111,5 +112,15 @@ internal class KRisImportServiceTest : FunSpec({
         val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nID  - 123\nER  - \n"
         service.importPapers(ris.byteInputStream(), PmIdSource.ID, "test.ris")
         verify(exactly = 0) { paperService.saveOrUpdate(any<Paper>()) }
+    }
+
+    test("analysing flags a record with first author, year and title of an existing paper as possible duplicate") {
+        every { paperService.findPageByFilter(any(), any()) } returns listOf(
+            Paper().apply { number = 12L; firstAuthor = "Pace"; publicationYear = 2021; title = "First" },
+        )
+        val ris = "TY  - JOUR\nTI  - First\nAU  - Pace,BS.\nPY  - 2021\nER  - \n"
+        val mapped = service.analyse(ris.byteInputStream(), PmIdSource.NONE).single()
+        mapped.skipReason shouldBe null
+        mapped.findings.filterIsInstance<Finding.PossibleDuplicate>() shouldBe listOf(Finding.PossibleDuplicate(listOf(12L)))
     }
 })

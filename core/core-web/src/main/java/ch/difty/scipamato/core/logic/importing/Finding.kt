@@ -18,6 +18,13 @@ sealed interface Finding {
         override val rawValue: String get() = problem.rawValue
     }
 
+    /** The record has the first author, publication year and title of the existing papers with the [numbers]. */
+    data class PossibleDuplicate(val numbers: List<Long>) : Finding {
+        override val lineNumber: Int? get() = null
+        override val tag: String get() = "TI"
+        override val rawValue: String get() = ""
+    }
+
     /** A finding of the [kind] made by SciPaMaTo while mapping the RIS record to a paper. */
     data class Mapping(val kind: Kind, override val tag: String, override val rawValue: String) : Finding {
         override val lineNumber: Int? get() = null

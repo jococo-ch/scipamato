@@ -182,6 +182,7 @@ data class FindingRow(val lineNumber: Int?, val tag: String, val kind: String, v
         when (finding) {
             is Finding.Kris -> finding.problem.kind.name
             is Finding.Mapping -> finding.kind.name
+            is Finding.PossibleDuplicate -> "POSSIBLE_DUPLICATE"
         },
         finding.rawValue,
     )
