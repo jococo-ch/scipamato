@@ -157,6 +157,16 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     }
 
     @Test
+    fun analysingAFile_summarisesTheImportableAndSkippedRecords() {
+        analyse(
+            MappedPaper(Paper().apply { title = "T" }),
+            MappedPaper(Paper(), skipReason = SkipReason.NoTitle),
+            MappedPaper(Paper().apply { title = "T" }, skipReason = SkipReason.NoAuthors),
+        )
+        tester.assertInfoMessages("3 records analysed: 1 importable, 2 skipped.")
+    }
+
+    @Test
     fun analysingAFile_keepsThePageSerializable() {
         analyse(MappedPaper(Paper().apply { title = "T" }))
         runCatching { ObjectOutputStream(ByteArrayOutputStream()).use { it.writeObject(tester.lastRenderedPage) } }
