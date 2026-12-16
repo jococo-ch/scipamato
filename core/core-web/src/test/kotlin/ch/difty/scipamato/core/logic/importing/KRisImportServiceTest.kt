@@ -1,22 +1,43 @@
 package ch.difty.scipamato.core.logic.importing
 
+import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 import ch.difty.scipamato.core.logic.parsing.AuthorParserStrategy
+import ch.difty.scipamato.core.persistence.PaperService
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.mockk.clearMocks
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import jakarta.validation.Validation
 
 internal class KRisImportServiceTest : FunSpec({
 
+    val paperService = mockk<PaperService>()
+
     val service = KRisImportService(
         AuthorParserFactory.create(AuthorParserStrategy.PUBMED),
         Validation.buildDefaultValidatorFactory().validator,
+        paperService,
     )
+
+    beforeTest {
+        clearMocks(paperService)
+        every { paperService.saveOrUpdate(any()) } answers { firstArg() }
+    }
 
     test("analysing the export of the sample database maps all six records") {
         val mapped = KRisImportServiceTest::class.java.getResourceAsStream("export.ris")!!.use { input ->
             service.analyse(input, PmIdSource.ID)
         }
         mapped.map { it.paper.pmId } shouldBe listOf(33471938, 35569389, 22473137, 28763933, 28243681, 24297858)
+    }
+
+    test("importing saves the importable records only") {
+        val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nER  - \n\nTY  - JOUR\nAU  - A,B.\nER  - \n"
+        service.importPapers(ris.byteInputStream(), PmIdSource.NONE, "test.ris")
+        verify(exactly = 1) { paperService.saveOrUpdate(any<Paper>()) }
+        verify { paperService.saveOrUpdate(match<Paper> { it.title == "First" }) }
     }
 })

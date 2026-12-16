@@ -2,6 +2,7 @@ package ch.difty.scipamato.core.logic.importing
 
 import ch.difty.kris.toRisImportResults
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
+import ch.difty.scipamato.core.persistence.PaperService
 import jakarta.validation.Validator
 import org.springframework.stereotype.Service
 import java.io.InputStream
@@ -16,6 +17,12 @@ interface RisImportService {
      * taking the PubMed ID from the tag defined by [pmIdSource].
      */
     fun analyse(input: InputStream, pmIdSource: PmIdSource): List<MappedPaper>
+
+    /**
+     * Reads the RIS records from the UTF-8 encoded [input] of the file named [fileName], maps them to papers
+     * as [analyse] does and saves each importable paper.
+     */
+    fun importPapers(input: InputStream, pmIdSource: PmIdSource, fileName: String): List<MappedPaper>
 }
 
 /**
@@ -25,7 +32,11 @@ interface RisImportService {
 class KRisImportService(
     private val authorParserFactory: AuthorParserFactory,
     private val validator: Validator,
+    private val paperService: PaperService,
 ) : RisImportService {
+
+    override fun importPapers(input: InputStream, pmIdSource: PmIdSource, fileName: String): List<MappedPaper> =
+        emptyList()
 
     override fun analyse(input: InputStream, pmIdSource: PmIdSource): List<MappedPaper> {
         val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource)
