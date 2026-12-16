@@ -134,6 +134,6 @@ sealed interface SkipReason : Serializable {
     data class Duplicate(val field: Field, val numbers: List<Long>) : SkipReason {
 
         /** The field identifying a paper. */
-        enum class Field { PMID }
+        enum class Field { PMID, DOI }
     }
 }

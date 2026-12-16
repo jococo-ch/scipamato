@@ -70,4 +70,11 @@ internal class KRisImportServiceTest : FunSpec({
         service.analyse(ris.byteInputStream(), PmIdSource.ID).single().skipReason shouldBe
             SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, listOf(3L))
     }
+
+    test("analysing skips a record whose DOI is assigned to an existing paper") {
+        every { paperService.hasDuplicateFieldNextToCurrent("doi", "10.1000/xyz", null) } returns Optional.of("5,7")
+        val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nDO  - 10.1000/xyz\nER  - \n"
+        service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().skipReason shouldBe
+            SkipReason.Duplicate(SkipReason.Duplicate.Field.DOI, listOf(5L, 7L))
+    }
 })
