@@ -90,9 +90,7 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 else risImportService.analyse(it, pmIdSource.getObject())
             }
             rows.setObject(mapped.map(::ImportRow))
-            val importable = mapped.count { it.skipReason == null }
-            info(StringResourceModel(if (importing) "summary.imported" else "summary.analysed", this@PaperImportPage, null)
-                .setParameters(mapped.size, importable, mapped.size - importable).string)
+            info(summary(mapped, importing))
             results.isVisible = true
             target.add(results)
             target.addChildren(page, FeedbackPanel::class.java)
@@ -101,6 +99,12 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         override fun onError(target: AjaxRequestTarget) {
             target.addChildren(page, FeedbackPanel::class.java)
         }
+    }
+
+    private fun summary(mapped: List<MappedPaper>, importing: Boolean): String {
+        val importable = mapped.count { it.skipReason == null }
+        return StringResourceModel(if (importing) "summary.imported" else "summary.analysed", this, null)
+            .setParameters(mapped.size, importable, mapped.size - importable).string
     }
 
     private fun newPaperLink(id: String, number: Long?) = object : Link<Unit>(id) {
