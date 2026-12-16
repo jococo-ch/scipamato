@@ -144,4 +144,13 @@ internal class KRisImportServiceTest : FunSpec({
         service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().findings.filterIsInstance<Finding.PossibleDuplicate>() shouldBe
             emptyList()
     }
+
+    test("analysing compares the titles in lower case and by letters and digits only") {
+        every { paperService.findPageByFilter(any(), any()) } returns listOf(
+            Paper().apply { number = 12L; firstAuthor = "Pace"; publicationYear = 2021; title = "Sickle-cell disease: progress (2nd)." },
+        )
+        val ris = "TY  - JOUR\nTI  - Sickle cell disease progress 2nd\nAU  - Pace,BS.\nPY  - 2021\nER  - \n"
+        service.analyse(ris.byteInputStream(), PmIdSource.NONE).single().findings.filterIsInstance<Finding.PossibleDuplicate>() shouldBe
+            listOf(Finding.PossibleDuplicate(listOf(12L)))
+    }
 })
