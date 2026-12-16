@@ -15,6 +15,7 @@ import kotlin.jvm.optionals.getOrNull
 internal class DuplicateCheck(private val paperService: PaperService, private val languageCode: String) {
 
     private val seen = mutableMapOf<Pair<Field, Any>, MappedPaper>()
+    private val seenSimilar = mutableMapOf<Triple<String?, Int?, String>, MappedPaper>()
 
     /**
      * Returns [mapped] skipped as duplicate if it is one; otherwise remembers it, if importable, for the later records.
@@ -27,6 +28,8 @@ internal class DuplicateCheck(private val paperService: PaperService, private va
     }
 
     private fun MappedPaper.withPossibleDuplicates(): MappedPaper {
+        val earlier = seenSimilar.getOrPut(paper.similarityKey()) { this }
+        if (earlier !== this) return copy(findings = findings + Finding.PossibleDuplicateInFile(earlier.firstLineNumber, earlier.lastLineNumber))
         val filter = PaperFilter().apply {
             authorMask = paper.firstAuthor
             publicationYearFrom = paper.publicationYear
