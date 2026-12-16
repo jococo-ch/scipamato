@@ -113,6 +113,7 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
     private fun ImportRow.statusKey(): String = "status." + when (skipReason) {
         SkipReason.NoTitle -> "NO_TITLE"
         SkipReason.NoAuthors -> "NO_AUTHORS"
+        is SkipReason.Duplicate -> "DUPLICATE"
         null -> if (number != null) "SAVED" else "IMPORTABLE"
     }
 

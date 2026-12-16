@@ -129,4 +129,11 @@ sealed interface SkipReason : Serializable {
 
     /** The record has no authors. */
     data object NoAuthors : SkipReason
+
+    /** The [field] of the record is already assigned to the existing papers with the [numbers]. */
+    data class Duplicate(val field: Field, val numbers: List<Long>) : SkipReason {
+
+        /** The field identifying a paper. */
+        enum class Field { PMID }
+    }
 }

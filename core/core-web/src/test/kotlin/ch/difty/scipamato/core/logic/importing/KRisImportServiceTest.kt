@@ -14,6 +14,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import jakarta.validation.Validation
 import java.time.LocalDateTime
+import java.util.Optional
 
 internal class KRisImportServiceTest : FunSpec({
 
@@ -35,6 +36,7 @@ internal class KRisImportServiceTest : FunSpec({
         every { applicationProperties.minimumPaperNumberToBeRecycled } returns 8L
         every { paperService.findLowestFreeNumberStartingFrom(8L) } returns 4711L
         every { dateTimeService.currentDateTime } returns LocalDateTime.parse("2026-12-16T10:15:42")
+        every { paperService.hasDuplicateFieldNextToCurrent(any(), any(), null) } returns Optional.empty()
     }
 
     test("analysing the export of the sample database maps all six records") {
@@ -60,5 +62,12 @@ internal class KRisImportServiceTest : FunSpec({
         val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nN1  - A note\nER  - \n"
         service.importPapers(ris.byteInputStream(), PmIdSource.NONE, "test.ris").single().paper.intern shouldBe
             "RIS import 2026-12-16 10:15, file test.ris, lines 1\u20135\nN1  - A note"
+    }
+
+    test("analysing skips a record whose PMID is assigned to an existing paper") {
+        every { paperService.hasDuplicateFieldNextToCurrent("pmId", 123, null) } returns Optional.of("3")
+        val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nID  - 123\nER  - \n"
+        service.analyse(ris.byteInputStream(), PmIdSource.ID).single().skipReason shouldBe
+            SkipReason.Duplicate(SkipReason.Duplicate.Field.PMID, listOf(3L))
     }
 })
