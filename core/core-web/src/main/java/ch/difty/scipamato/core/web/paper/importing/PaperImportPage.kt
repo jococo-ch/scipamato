@@ -69,15 +69,9 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 val row = item.modelObject
                 item.add(Label("lines", row.lines))
                 item.add(Label("title", row.title))
-                val status = StringResourceModel(row.statusKey(), this@PaperImportPage, null)
-                (row.skipReason as? SkipReason.DuplicateInFile)?.let { status.setParameters("${it.firstLineNumber}–${it.lastLineNumber}") }
-                item.add(Label("status", status))
+                item.add(Label("status", row.status()))
                 item.add(newPaperLink("paperLink", row.number))
-                item.add(object : ListView<Long>("duplicateLinks", (row.skipReason as? SkipReason.Duplicate)?.numbers ?: emptyList()) {
-                    override fun populateItem(linkItem: ListItem<Long>) {
-                        linkItem.add(newPaperLink("duplicateLink", linkItem.modelObject))
-                    }
-                })
+                item.add(newDuplicateLinks("duplicateLinks", row))
                 item.add(object : ListView<FindingRow>("findings", row.findings) {
                     override fun populateItem(findingItem: ListItem<FindingRow>) {
                         findingItem.add(Label("finding", findingItem.modelObject.text()))
@@ -117,6 +111,17 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         isVisible = number != null
     }
 
+    private fun ImportRow.status() = StringResourceModel(statusKey(), this@PaperImportPage, null).apply {
+        (skipReason as? SkipReason.DuplicateInFile)?.let { setParameters(lines(it.firstLineNumber, it.lastLineNumber)) }
+    }
+
+    private fun newDuplicateLinks(id: String, row: ImportRow) =
+        object : ListView<Long>(id, (row.skipReason as? SkipReason.Duplicate)?.numbers ?: emptyList()) {
+            override fun populateItem(item: ListItem<Long>) {
+                item.add(newPaperLink("duplicateLink", item.modelObject))
+            }
+        }
+
     private fun ImportRow.statusKey(): String = "status." + when (skipReason) {
         SkipReason.NoTitle -> "NO_TITLE"
         SkipReason.NoAuthors -> "NO_AUTHORS"
@@ -136,6 +141,8 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
     }
 }
 
+private fun lines(first: Int, last: Int) = "$first–$last"
+
 /**
  * One analysed RIS record as shown on the [PaperImportPage].
  */
@@ -147,7 +154,7 @@ data class ImportRow(
     val number: Long?,
 ) : Serializable {
     constructor(mapped: MappedPaper) : this(
-        "${mapped.firstLineNumber}–${mapped.lastLineNumber}",
+        lines(mapped.firstLineNumber, mapped.lastLineNumber),
         mapped.paper.title,
         mapped.skipReason,
         mapped.findings.map(::FindingRow),
