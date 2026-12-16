@@ -35,8 +35,15 @@ class KRisImportService(
     private val paperService: PaperService,
 ) : RisImportService {
 
-    override fun importPapers(input: InputStream, pmIdSource: PmIdSource, fileName: String): List<MappedPaper> =
-        emptyList()
+    override fun importPapers(input: InputStream, pmIdSource: PmIdSource, fileName: String): List<MappedPaper> {
+        val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource)
+        return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
+            lines.toRisImportResults()
+                .map(mapper::map)
+                .map { mapped -> if (mapped.skipReason == null) mapped.copy(paper = paperService.saveOrUpdate(mapped.paper) ?: mapped.paper) else mapped }
+                .toList()
+        }
+    }
 
     override fun analyse(input: InputStream, pmIdSource: PmIdSource): List<MappedPaper> {
         val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource)
