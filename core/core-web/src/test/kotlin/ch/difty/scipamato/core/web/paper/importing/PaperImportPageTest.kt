@@ -10,7 +10,7 @@ import ch.difty.scipamato.core.logic.importing.SkipReason
 import ch.difty.scipamato.core.web.common.BasePageTest
 import ch.difty.scipamato.newFormTesterSameOrigin
 import com.ninjasquad.springmockk.MockkBean
-import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapButton
+import de.agilecoders.wicket.core.markup.html.bootstrap.button.BootstrapAjaxButton
 import io.mockk.every
 import io.mockk.verify
 import org.apache.wicket.markup.html.form.Form
@@ -41,7 +41,7 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
         val formTester = tester.newFormTesterSameOrigin("form")
         formTester.setFile("file", File(java.io.File.createTempFile("import", ".ris").apply { deleteOnExit() }), "text/plain")
         formTester.select("pmIdSource", PmIdSource.ID.ordinal)
-        formTester.submit("analyse")
+        tester.executeAjaxEvent("form:analyse", "click")
 
         tester.assertVisible("results")
         tester.assertLabel("results:records:0:lines", "1–20")
@@ -56,7 +56,7 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
         tester.startPage(makePage())
         val formTester = tester.newFormTesterSameOrigin("form")
         formTester.setFile("file", File(java.io.File.createTempFile("import", ".ris").apply { deleteOnExit() }), "text/plain")
-        formTester.submit("analyse")
+        tester.executeAjaxEvent("form:analyse", "click")
     }
 
     @Test
@@ -93,7 +93,8 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     @Test
     fun analysingWithoutFile_asksForAFile() {
         tester.startPage(makePage())
-        tester.newFormTesterSameOrigin("form").submit("analyse")
+        tester.newFormTesterSameOrigin("form")
+        tester.executeAjaxEvent("form:analyse", "click")
         tester.assertErrorMessages("Please choose a RIS file.")
         tester.assertInvisible("results")
     }
@@ -102,7 +103,8 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
         tester.assertComponent("form", Form::class.java)
         tester.assertComponent("form:file", FileUploadField::class.java)
         tester.assertComponent("form:pmIdSource", BootstrapSelect::class.java)
-        tester.assertComponent("form:analyse", BootstrapButton::class.java)
+        tester.assertComponent("form:analyse", BootstrapAjaxButton::class.java)
+        tester.assertComponent("form:import", BootstrapAjaxButton::class.java)
         tester.assertInvisible("results")
     }
 }
