@@ -90,6 +90,9 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
                 else risImportService.analyse(it, pmIdSource.getObject())
             }
             rows.setObject(mapped.map(::ImportRow))
+            val importable = mapped.count { it.skipReason == null }
+            info(StringResourceModel("summary.analysed", this@PaperImportPage, null)
+                .setParameters(mapped.size, importable, mapped.size - importable).string)
             results.isVisible = true
             target.add(results)
             target.addChildren(page, FeedbackPanel::class.java)
