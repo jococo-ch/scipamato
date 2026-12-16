@@ -18,6 +18,7 @@ import org.apache.wicket.markup.html.panel.FeedbackPanel
 import org.apache.wicket.markup.html.form.EnumChoiceRenderer
 import org.apache.wicket.markup.html.form.Form
 import org.apache.wicket.markup.html.form.upload.FileUploadField
+import org.apache.wicket.markup.html.link.Link
 import org.apache.wicket.markup.html.list.ListItem
 import org.apache.wicket.markup.html.list.ListView
 import org.apache.wicket.model.Model
@@ -67,15 +68,36 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
         queue(object : BootstrapAjaxButton(
             "import", StringResourceModel("button.import.label", this, null), Buttons.Type.Default
         ) {
-            override fun onSubmit(target: AjaxRequestTarget) = Unit
+            override fun onSubmit(target: AjaxRequestTarget) {
+                val upload = file.fileUpload ?: return
+                rows.setObject(
+                    upload.inputStream.use {
+                        risImportService.importPapers(it, pmIdSource.getObject(), upload.clientFileName)
+                    }.map(::ImportRow)
+                )
+                results.isVisible = true
+                target.add(results)
+                target.addChildren(page, FeedbackPanel::class.java)
+            }
+
+            override fun onError(target: AjaxRequestTarget) {
+                target.addChildren(page, FeedbackPanel::class.java)
+            }
         })
         queue(results)
         queue(object : ListView<ImportRow>("records", rows) {
             override fun populateItem(item: ListItem<ImportRow>) {
                 item.add(Label("lines", item.modelObject.lines))
                 item.add(Label("title", item.modelObject.title))
-                val statusKey = "status.${item.modelObject.skipReason?.name ?: "IMPORTABLE"}"
+                val row = item.modelObject
+                val statusKey = "status.${row.skipReason?.name ?: if (row.number != null) "SAVED" else "IMPORTABLE"}"
                 item.add(Label("status", StringResourceModel(statusKey, this@PaperImportPage, null)))
+                item.add(object : Link<Unit>("paperLink") {
+                    override fun onClick() = Unit
+                }.apply {
+                    add(Label("number", "#${row.number}"))
+                    isVisible = row.number != null
+                })
                 item.add(object : ListView<FindingRow>("findings", item.modelObject.findings) {
                     override fun populateItem(findingItem: ListItem<FindingRow>) {
                         findingItem.add(Label("finding", findingItem.modelObject.text()))
@@ -104,12 +126,16 @@ data class ImportRow(
     val title: String?,
     val skipReason: SkipReason?,
     val findings: List<FindingRow>,
+    val paperId: Long?,
+    val number: Long?,
 ) : Serializable {
     constructor(mapped: MappedPaper) : this(
         "${mapped.firstLineNumber}–${mapped.lastLineNumber}",
         mapped.paper.title,
         mapped.skipReason,
         mapped.findings.map(::FindingRow),
+        mapped.paper.id,
+        mapped.paper.number,
     )
 
     companion object {
