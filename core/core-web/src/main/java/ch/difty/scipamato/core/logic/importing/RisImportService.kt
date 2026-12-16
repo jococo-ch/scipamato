@@ -43,31 +43,33 @@ class KRisImportService(
     private val dateTimeService: DateTimeService,
 ) : RisImportService {
 
-    override fun importPapers(input: InputStream, pmIdSource: PmIdSource, fileName: String): List<MappedPaper> {
+    override fun analyse(input: InputStream, pmIdSource: PmIdSource): List<MappedPaper> =
+        mapRecords(input, pmIdSource) { it }
+
+    override fun importPapers(input: InputStream, pmIdSource: PmIdSource, fileName: String): List<MappedPaper> =
+        mapRecords(input, pmIdSource) { mapped ->
+            if (mapped.skipReason == null) mapped.copy(paper = save(mapped.withProvenance(fileName))) else mapped
+        }
+
+    private fun mapRecords(
+        input: InputStream,
+        pmIdSource: PmIdSource,
+        handle: (MappedPaper) -> MappedPaper,
+    ): List<MappedPaper> {
         val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource)
         return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
-            lines.toRisImportResults()
-                .map(mapper::map)
-                .map { mapped -> if (mapped.skipReason == null) mapped.copy(paper = save(mapped.withProvenance(fileName))) else mapped }
-                .toList()
+            lines.toRisImportResults().map(mapper::map).map(handle).toList()
         }
     }
 
     private fun MappedPaper.withProvenance(fileName: String): Paper = paper.also {
         val time = dateTimeService.currentDateTime.format(provenanceTimeFormat)
-        val header = "RIS import $time, file $fileName, lines $firstLineNumber\u2013$lastLineNumber"
+        val header = "RIS import $time, file $fileName, lines $firstLineNumber–$lastLineNumber"
         it.intern = listOfNotNull(header, it.intern).joinToString("\n")
     }
 
     private fun save(paper: Paper): Paper {
         paper.number = paperService.findLowestFreeNumberStartingFrom(applicationProperties.minimumPaperNumberToBeRecycled)
         return paperService.saveOrUpdate(paper) ?: paper
-    }
-
-    override fun analyse(input: InputStream, pmIdSource: PmIdSource): List<MappedPaper> {
-        val mapper = RisPaperMapper(authorParserFactory, validator, pmIdSource)
-        return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
-            lines.toRisImportResults().map(mapper::map).toList()
-        }
     }
 }
