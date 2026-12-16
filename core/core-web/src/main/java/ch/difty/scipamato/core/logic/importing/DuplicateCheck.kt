@@ -32,7 +32,7 @@ internal class DuplicateCheck(private val paperService: PaperService, private va
             publicationYearUntil = paper.publicationYear
         }
         val numbers = paperService.findPageByFilter(filter, PaginationRequest(Sort.Direction.ASC, "number"))
-            .filter { it.title == paper.title }
+            .filter { it.title.normalised() == paper.title.normalised() }
             .mapNotNull { it.number }
         return if (numbers.isEmpty()) this else copy(findings = findings + Finding.PossibleDuplicate(numbers))
     }
@@ -57,3 +57,5 @@ internal class DuplicateCheck(private val paperService: PaperService, private va
     private fun existingNumbers(fieldName: String, value: Any?): List<Long>? =
         paperService.hasDuplicateFieldNextToCurrent(fieldName, value, null).getOrNull()?.split(',')?.map(String::toLong)
 }
+
+private fun String?.normalised(): String = orEmpty().filter(Char::isLetterOrDigit).lowercase()
