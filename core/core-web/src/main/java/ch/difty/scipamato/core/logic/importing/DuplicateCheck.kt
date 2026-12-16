@@ -26,7 +26,12 @@ internal class DuplicateCheck(private val paperService: PaperService, private va
     }
 
     private fun MappedPaper.withPossibleDuplicates(): MappedPaper {
-        val numbers = paperService.findPageByFilter(PaperFilter(), PaginationRequest(Sort.Direction.ASC, "number")).mapNotNull { it.number }
+        val filter = PaperFilter().apply {
+            authorMask = paper.firstAuthor
+            publicationYearFrom = paper.publicationYear
+            publicationYearUntil = paper.publicationYear
+        }
+        val numbers = paperService.findPageByFilter(filter, PaginationRequest(Sort.Direction.ASC, "number")).mapNotNull { it.number }
         return if (numbers.isEmpty()) this else copy(findings = findings + Finding.PossibleDuplicate(numbers))
     }
 
