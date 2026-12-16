@@ -1,5 +1,6 @@
 package ch.difty.scipamato.core.logic.importing
 
+import ch.difty.scipamato.core.config.ApplicationCoreProperties
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 import ch.difty.scipamato.core.logic.parsing.AuthorParserStrategy
@@ -15,16 +16,20 @@ import jakarta.validation.Validation
 internal class KRisImportServiceTest : FunSpec({
 
     val paperService = mockk<PaperService>()
+    val applicationProperties = mockk<ApplicationCoreProperties>()
 
     val service = KRisImportService(
         AuthorParserFactory.create(AuthorParserStrategy.PUBMED),
         Validation.buildDefaultValidatorFactory().validator,
         paperService,
+        applicationProperties,
     )
 
     beforeTest {
         clearMocks(paperService)
         every { paperService.saveOrUpdate(any()) } answers { firstArg() }
+        every { applicationProperties.minimumPaperNumberToBeRecycled } returns 8L
+        every { paperService.findLowestFreeNumberStartingFrom(8L) } returns 4711L
     }
 
     test("analysing the export of the sample database maps all six records") {
@@ -39,5 +44,10 @@ internal class KRisImportServiceTest : FunSpec({
         service.importPapers(ris.byteInputStream(), PmIdSource.NONE, "test.ris")
         verify(exactly = 1) { paperService.saveOrUpdate(any<Paper>()) }
         verify { paperService.saveOrUpdate(match<Paper> { it.title == "First" }) }
+    }
+
+    test("importing assigns the lowest free paper number") {
+        val ris = "TY  - JOUR\nTI  - First\nAU  - A,B.\nER  - \n"
+        service.importPapers(ris.byteInputStream(), PmIdSource.NONE, "test.ris").single().paper.number shouldBe 4711L
     }
 })
