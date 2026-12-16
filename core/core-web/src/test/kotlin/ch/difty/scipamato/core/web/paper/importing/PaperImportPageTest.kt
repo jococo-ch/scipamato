@@ -91,6 +91,25 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     }
 
     @Test
+    fun importingAFile_showsTheNumberOfTheSavedPaper() {
+        every { risImportServiceMock.importPapers(any(), PmIdSource.ID, any()) } returns listOf(
+            MappedPaper(Paper().apply { id = 5L; number = 4711L; title = "T" }),
+            MappedPaper(Paper(), skipReason = SkipReason.NO_TITLE),
+        )
+        tester.startPage(makePage())
+        val formTester = tester.newFormTesterSameOrigin("form")
+        formTester.setFile("file", File(java.io.File.createTempFile("import", ".ris").apply { deleteOnExit() }), "text/plain")
+        formTester.select("pmIdSource", PmIdSource.ID.ordinal)
+        tester.executeAjaxEvent("form:import", "click")
+
+        tester.assertLabel("results:records:0:status", "saved as")
+        tester.assertLabel("results:records:0:paperLink:number", "#4711")
+        tester.assertLabel("results:records:1:status", "skipped: no title")
+        tester.assertInvisible("results:records:1:paperLink")
+        verify { risImportServiceMock.importPapers(any(), PmIdSource.ID, any()) }
+    }
+
+    @Test
     fun analysingWithoutFile_asksForAFile() {
         tester.startPage(makePage())
         tester.newFormTesterSameOrigin("form")
