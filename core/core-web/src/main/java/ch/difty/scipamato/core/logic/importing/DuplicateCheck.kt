@@ -31,7 +31,9 @@ internal class DuplicateCheck(private val paperService: PaperService, private va
             publicationYearFrom = paper.publicationYear
             publicationYearUntil = paper.publicationYear
         }
-        val numbers = paperService.findPageByFilter(filter, PaginationRequest(Sort.Direction.ASC, "number")).mapNotNull { it.number }
+        val numbers = paperService.findPageByFilter(filter, PaginationRequest(Sort.Direction.ASC, "number"))
+            .filter { it.title == paper.title }
+            .mapNotNull { it.number }
         return if (numbers.isEmpty()) this else copy(findings = findings + Finding.PossibleDuplicate(numbers))
     }
 
