@@ -99,4 +99,10 @@ internal class KRisImportServiceTest : FunSpec({
         service.analyse("$record\n$record".byteInputStream(), PmIdSource.NONE).map { it.skipReason } shouldBe
             listOf(null, SkipReason.DuplicateInFile(SkipReason.Duplicate.Field.DOI, 1, 5))
     }
+
+    test("analysing skips a record whose exported number occurs in an earlier record of the file") {
+        val record = "TY  - JOUR\nTI  - First\nAU  - A,B.\nM1  - 9323\nDB  - SciPaMaTo\nER  - \n"
+        service.analyse("$record\n$record".byteInputStream(), PmIdSource.NONE).map { it.skipReason } shouldBe
+            listOf(null, SkipReason.DuplicateInFile(SkipReason.Duplicate.Field.NUMBER, 1, 6))
+    }
 })
