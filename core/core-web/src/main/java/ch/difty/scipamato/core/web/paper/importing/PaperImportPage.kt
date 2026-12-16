@@ -91,7 +91,7 @@ class PaperImportPage(parameters: PageParameters) : BasePage<Unit>(parameters) {
             }
             rows.setObject(mapped.map(::ImportRow))
             val importable = mapped.count { it.skipReason == null }
-            info(StringResourceModel("summary.analysed", this@PaperImportPage, null)
+            info(StringResourceModel(if (importing) "summary.imported" else "summary.analysed", this@PaperImportPage, null)
                 .setParameters(mapped.size, importable, mapped.size - importable).string)
             results.isVisible = true
             target.add(results)
