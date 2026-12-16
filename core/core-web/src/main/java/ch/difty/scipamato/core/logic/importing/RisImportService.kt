@@ -2,6 +2,7 @@ package ch.difty.scipamato.core.logic.importing
 
 import ch.difty.kris.toRisImportResults
 import ch.difty.scipamato.core.config.ApplicationCoreProperties
+import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.logic.parsing.AuthorParserFactory
 import ch.difty.scipamato.core.persistence.PaperService
 import jakarta.validation.Validator
@@ -42,9 +43,14 @@ class KRisImportService(
         return input.bufferedReader(Charsets.UTF_8).useLines { lines ->
             lines.toRisImportResults()
                 .map(mapper::map)
-                .map { mapped -> if (mapped.skipReason == null) mapped.copy(paper = paperService.saveOrUpdate(mapped.paper) ?: mapped.paper) else mapped }
+                .map { mapped -> if (mapped.skipReason == null) mapped.copy(paper = save(mapped.paper)) else mapped }
                 .toList()
         }
+    }
+
+    private fun save(paper: Paper): Paper {
+        paper.number = paperService.findLowestFreeNumberStartingFrom(applicationProperties.minimumPaperNumberToBeRecycled)
+        return paperService.saveOrUpdate(paper) ?: paper
     }
 
     override fun analyse(input: InputStream, pmIdSource: PmIdSource): List<MappedPaper> {
