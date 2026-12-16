@@ -179,6 +179,12 @@ internal class PaperImportPageTest : BasePageTest<PaperImportPage>() {
     }
 
     @Test
+    fun analysingAFile_showsTheLinesOfTheEarlierRecordAPossibleDuplicateInTheFileResembles() {
+        analyse(MappedPaper(Paper().apply { title = "T" }, findings = listOf(Finding.PossibleDuplicateInFile(1, 5))))
+        tester.assertLabel("results:records:0:findings:0:finding", "TI: possible duplicate of the record in lines 1–5")
+    }
+
+    @Test
     fun analysingAFile_summarisesTheImportableAndSkippedRecords() {
         analyse(
             MappedPaper(Paper().apply { title = "T" }),
