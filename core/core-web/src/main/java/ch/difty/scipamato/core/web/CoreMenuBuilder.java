@@ -21,6 +21,7 @@ import ch.difty.scipamato.core.web.codeclass.CodeClassListPage;
 import ch.difty.scipamato.core.web.keyword.KeywordListPage;
 import ch.difty.scipamato.core.web.newsletter.list.NewsletterListPage;
 import ch.difty.scipamato.core.web.newsletter.topic.NewsletterTopicListPage;
+import ch.difty.scipamato.core.web.paper.importing.PaperImportPage;
 import ch.difty.scipamato.core.web.paper.list.PaperListPage;
 import ch.difty.scipamato.core.web.paper.search.PaperSearchPage;
 import ch.difty.scipamato.core.web.sync.RefDataSyncPage;
@@ -63,6 +64,9 @@ public class CoreMenuBuilder extends AbstractMenuBuilder {
         final String labelParent = "menu.papers.";
         addEntryToMenu(labelParent + "paper", page, PaperListPage.class, FontAwesome7IconType.list_s, links);
         addEntryToMenu(labelParent + "search", page, PaperSearchPage.class, FontAwesome7IconType.magnifying_glass_s, links);
+        if (hasOneOfRoles(Roles.USER, Roles.ADMIN)) {
+            addEntryToMenu(labelParent + "import", page, PaperImportPage.class, FontAwesome7IconType.file_import_s, links);
+        }
     }
 
     private void addNewsletterMenuEntries(@NotNull final List<AbstractLink> links, @NotNull final Page page) {

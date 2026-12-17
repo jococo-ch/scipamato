@@ -192,7 +192,7 @@ public class JooqPaperService extends JooqEntityService<Long, Paper, PaperFilter
     @NotNull
     @Override
     public Optional<String> hasDuplicateFieldNextToCurrent(@NotNull final String fieldName, @Nullable final Object fieldValue,
-        @NotNull final Long idOfCurrentPaper) {
+        @Nullable final Long idOfCurrentPaper) {
         if (fieldValue == null)
             return Optional.empty();
         return switch (fieldName) {

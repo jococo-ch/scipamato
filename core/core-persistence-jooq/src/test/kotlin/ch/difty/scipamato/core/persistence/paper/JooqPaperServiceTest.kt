@@ -498,6 +498,15 @@ internal class JooqPaperServiceTest : AbstractServiceTest<Long, Paper, PaperRepo
     }
 
     @Test
+    fun hasDuplicateFieldNextToCurrent_withNullId_passesNullIdToRepo() {
+        val fieldName = "doi"
+        val fieldValue = "fw"
+        every { repo.isDoiAlreadyAssigned(fieldValue, null) } returns java.util.Optional.of("2")
+        service.hasDuplicateFieldNextToCurrent(fieldName, fieldValue, null).get() shouldBeEqualTo "2"
+        verify { repo.isDoiAlreadyAssigned(fieldValue, null) }
+    }
+
+    @Test
     fun hasDuplicateFieldNextToCurrent_withNullFieldValue_isAlwaysFalse() {
         val fieldName = "doi"
         val id = 1L

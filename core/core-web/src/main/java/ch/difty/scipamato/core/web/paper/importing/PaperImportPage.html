@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:wicket="https://wicket.apache.org">
+<body>
+    <wicket:extend>
+        <div class="container-fluid">
+            <form wicket:id="form">
+                <div class="mb-3">
+                    <label for="file" class="form-label"><wicket:message key="file.label"/></label>
+                    <input wicket:id="file" id="file" type="file" class="form-control" accept=".ris,.txt"/>
+                    <div class="form-text"><wicket:message key="file.hint"/></div>
+                </div>
+                <div class="mb-3">
+                    <label for="pmIdSource" class="form-label"><wicket:message key="pmIdSource.label"/></label>
+                    <select wicket:id="pmIdSource" id="pmIdSource"></select>
+                </div>
+                <button wicket:id="analyse"></button>
+                <button wicket:id="import"></button>
+            </form>
+            <div wicket:id="results" class="mt-3">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th><wicket:message key="column.lines"/></th>
+                            <th><wicket:message key="column.title"/></th>
+                            <th><wicket:message key="column.status"/></th>
+                            <th><wicket:message key="column.findings"/></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr wicket:id="records">
+                            <td wicket:id="lines"></td>
+                            <td wicket:id="title"></td>
+                            <td><span wicket:id="status"></span> <a wicket:id="paperLink"><span wicket:id="number"></span></a><span wicket:id="duplicateLinks"> <a wicket:id="duplicateLink"><span wicket:id="number"></span></a></span></td>
+                            <td>
+                                <ul class="list-unstyled mb-0">
+                                    <li wicket:id="findings"><span wicket:id="finding"></span><span wicket:id="findingLinks"> <a wicket:id="findingLink"><span wicket:id="number"></span></a></span></li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </wicket:extend>
+</body>
+</html>
