@@ -52,6 +52,17 @@ internal class PageJumpNavigationToolbarTest : FunSpec({
         table.currentPage shouldBe 2L
     }
 
+    test("after jumping, clicking a page link shows an empty page number field") {
+        val table = startTable()
+        jumpTo("3")
+
+        tester.clickLink("$NAVIGATOR_PATH:navigation:0:pageLink")
+
+        table.currentPage shouldBe 0L
+        val field = TagTester.createTagByAttribute(tester.lastResponseAsString, "name", "pageNumber")
+        field.getAttribute("value").orEmpty() shouldBe ""
+    }
+
     context("the page number field is labelled in the session language") {
         withData(
             nameFn = { (locale, placeholder, title) -> "$locale: $placeholder / $title" },
@@ -92,7 +103,8 @@ internal class PageJumpNavigationToolbarTest : FunSpec({
 private const val TABLE_ID = "table"
 private const val ROWS_PER_PAGE = 10L
 private const val ITEM_COUNT = 45
-private const val FORM_PATH = "$TABLE_ID:topToolbars:toolbars:1:span:navigator:jumpForm"
+private const val NAVIGATOR_PATH = "$TABLE_ID:topToolbars:toolbars:1:span:navigator"
+private const val FORM_PATH = "$NAVIGATOR_PATH:jumpForm"
 
 internal data class Item(val name: String) : Serializable {
     companion object {
