@@ -55,7 +55,7 @@ jobs:
         password: ${{ secrets.DOCKERHUB_TOKEN }}
 
     - name: Download postgres
-      run: docker pull postgres:15.4
+      run: docker pull postgres:17.4
 
     - name: Run build
       run:  ./gradlew check detekt mergeDetektSarif :gradle-plugins:buildPlugins --no-daemon --warning-mode=all --continue
