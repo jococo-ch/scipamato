@@ -22,6 +22,7 @@ class PageJumpPagingNavigator(id: String, pageable: IPageable) : BootstrapPaging
         add(object : Form<Unit>("jumpForm") {
             override fun onSubmit() {
                 pageNumber.modelObject?.let { jumpTo(it) }
+                pageNumber.modelObject = null
             }
 
             private val serialVersionUID: Long = 1L
