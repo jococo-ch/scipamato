@@ -66,6 +66,12 @@ sealed class JRisAdapter(
         return newRisRecord(p, startPage, endPage, periodical, volume, issue)
     }
 
+    protected fun pdfLinksOf(p: Paper): MutableList<String> =
+        p.number?.let { number -> publicUrl?.let { mutableListOf("${it}paper/number/$number") } } ?: mutableListOf()
+
+    protected fun fullTextLinksOf(p: Paper): MutableList<String> =
+        p.pmId?.let { pmId -> internalUrl?.let { mutableListOf("$it$pmId") } } ?: mutableListOf()
+
     @Suppress("LongParameterList")
     protected abstract fun newRisRecord(
         p: Paper,
@@ -170,9 +176,9 @@ class DefaultRisAdapter(
             volumeNumber = volume,
             issue = issue,
             abstr = p.originalAbstract,
-            pdfLinks = p.number?.let { number -> publicUrl?.run { mutableListOf("${this}paper/number/$number") } } ?: mutableListOf(),
+            pdfLinks = pdfLinksOf(p),
             miscellaneous1 = p.number?.toString(),
-            fullTextLinks = p.pmId?.let { pmId -> internalUrl?.run { mutableListOf("$this$pmId") } } ?: mutableListOf(),
+            fullTextLinks = fullTextLinksOf(p),
             miscellaneous2 = p.goals?.takeUnless { it.trim().isBlank() },
             doi = p.doi?.takeUnless { it.trim().isBlank() },
             databaseName = dbName
@@ -219,9 +225,9 @@ class DistillerSrRisAdapter(
             volumeNumber = volume,
             issue = issue,
             abstr = p.originalAbstract,
-            pdfLinks = p.number?.let { number -> publicUrl?.run { mutableListOf("${this}paper/number/$number") } } ?: mutableListOf(),
+            pdfLinks = pdfLinksOf(p),
             miscellaneous1 = p.number?.toString(),
-            fullTextLinks = p.pmId?.let { pmId -> internalUrl?.run { mutableListOf("$this$pmId") } } ?: mutableListOf(),
+            fullTextLinks = fullTextLinksOf(p),
             custom1 = p.goals?.takeUnless { it.trim().isBlank() },
             doi = p.doi?.takeUnless { it.trim().isBlank() },
             databaseName = dbName
