@@ -67,7 +67,7 @@ NOTE: References to user stories are in the form Iteration/Story-Number.
 [[unreleased]]
 == [unreleased]
 
-{url-cl}2.4.2++...++main[Full Changelog]
+{url-cl}2.5.0++...++main[Full Changelog]
 
 ////
 .Added
@@ -83,6 +83,31 @@ NOTE: References to user stories are in the form Iteration/Story-Number.
 .Security
 
 ////
+
+
+[[v2.5.0]]
+== {url-tree}2.5.0[2.5.0] -- 2026-12-18
+
+{url-cl}2.4.2++...++2.5.0[Full Changelog]
+
+.Added
+- {url-issues}1344[#1344] Import papers from a RIS file in SciPaMaTo-Core
+
+.Changed
+- Bumped
+  spring-boot (4.2.1), wicket (11.1.0),
+  feign, spring-boot-admin-starter-client (4.2.0),
+  kotlin (2.5.0), KRis (0.6.0),
+  mockk,
+  gradle,
+  gradle-plugins license-report,
+  github actions: codeql-action, gradle-actions
+- Pinned jackson to 3.1.9 for the jOOQ code generation only
+- {url-issues}200[#200] Enable Spring Boot DevTools in core-web and public-web
+  for development
+
+.Fixed
+- {url-issues}120[#120] Clear the page number field after jumping to a page
 
 
 [[v2.4.2]]
