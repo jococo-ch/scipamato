@@ -172,7 +172,7 @@ class DefaultRisAdapter(
             abstr = p.originalAbstract,
             pdfLinks = publicUrl?.run { mutableListOf("${this}paper/number/${p.number}") } ?: mutableListOf(),
             miscellaneous1 = p.number?.toString(),
-            fullTextLinks = internalUrl?.run { mutableListOf("$this${p.pmId}") } ?: mutableListOf(),
+            fullTextLinks = p.pmId?.let { pmId -> internalUrl?.run { mutableListOf("$this$pmId") } } ?: mutableListOf(),
             miscellaneous2 = p.goals?.takeUnless { it.trim().isBlank() },
             doi = p.doi?.takeUnless { it.trim().isBlank() },
             databaseName = dbName
