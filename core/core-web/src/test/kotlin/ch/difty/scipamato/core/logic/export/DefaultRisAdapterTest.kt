@@ -353,6 +353,20 @@ internal class DefaultRisAdapterTest {
     }
 
     @Test
+    fun withoutPmId_doesNotBuildL2() {
+        val p = paper.apply { pmId = null }
+
+        adapter.build(listOf(p)) shouldNotContain "L2  -"
+    }
+
+    @Test
+    fun withoutNumber_doesNotBuildL1() {
+        val p = paper.apply { number = null }
+
+        adapter.build(listOf(p)) shouldNotContain "L1  -"
+    }
+
+    @Test
     fun truncatesToMaxLength() {
         val p = Paper().apply {
             authors = "Pan P."
@@ -366,8 +380,6 @@ internal class DefaultRisAdapterTest {
             |AU  - Pan,P.
             |JO  - 012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234
             |DB  - scipamato
-            |L1  - https://scipamato.ch/paper/number/null
-            |L2  - http://localhost:8080/null
             |ER  - 
             |""".trimMargin()
         adapter.build(listOf(p)) shouldBeEqualTo expected
