@@ -219,7 +219,7 @@ class DistillerSrRisAdapter(
             volumeNumber = volume,
             issue = issue,
             abstr = p.originalAbstract,
-            pdfLinks = publicUrl?.run { mutableListOf("${this}paper/number/${p.number}") } ?: mutableListOf(),
+            pdfLinks = p.number?.let { number -> publicUrl?.run { mutableListOf("${this}paper/number/$number") } } ?: mutableListOf(),
             miscellaneous1 = p.number?.toString(),
             fullTextLinks = p.pmId?.let { pmId -> internalUrl?.run { mutableListOf("$this$pmId") } } ?: mutableListOf(),
             custom1 = p.goals?.takeUnless { it.trim().isBlank() },
