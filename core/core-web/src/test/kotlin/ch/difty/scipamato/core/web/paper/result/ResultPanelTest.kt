@@ -5,6 +5,7 @@ import ch.difty.scipamato.common.web.Mode
 import ch.difty.scipamato.core.entity.Paper
 import ch.difty.scipamato.core.entity.projection.PaperSlim
 import ch.difty.scipamato.core.entity.search.SearchOrder
+import ch.difty.scipamato.core.web.behavior.AjaxCsvDownload
 import ch.difty.scipamato.core.web.common.PanelTest
 import ch.difty.scipamato.core.web.paper.PaperSlimBySearchOrderProvider
 import ch.difty.scipamato.core.web.paper.entry.PaperEntryPage
@@ -13,6 +14,7 @@ import io.mockk.every
 import io.mockk.verify
 import org.amshove.kluent.shouldBeEqualTo
 import org.amshove.kluent.shouldBeNull
+import org.amshove.kluent.shouldContain
 import org.amshove.kluent.shouldNotBeNull
 import org.apache.wicket.ajax.markup.html.AjaxLink
 import org.apache.wicket.extensions.markup.html.repeater.data.table.DataTable
@@ -214,6 +216,17 @@ internal abstract class ResultPanelTest : PanelTest<ResultPanel>() {
         verify(exactly = 1) { paperSlimServiceMock.countBySearchOrder(searchOrder) }
         verify(exactly = 1) { paperSlimServiceMock.findPageBySearchOrder(searchOrder, any()) }
         verify { paperServiceMock.findPageOfIdsBySearchOrder(any(), any()) }
+    }
+
+    @Test
+    fun reviewCsv_namesEffectEstimateColumnWithItsFullLabel() {
+        val panel = tester.startComponentInPage(makePanel())
+        val csvDownload = panel.behaviors.filterIsInstance<AjaxCsvDownload>().single()
+
+        tester.executeBehavior(csvDownload)
+
+        val headers = tester.lastResponse.document.removePrefix("\uFEFF").lineSequence().first().split(";")
+        headers shouldContain "Effect Estimate/Results"
     }
 
     @Test
