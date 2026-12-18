@@ -360,6 +360,13 @@ internal class DefaultRisAdapterTest {
     }
 
     @Test
+    fun withoutNumber_doesNotBuildL1() {
+        val p = paper.apply { number = null }
+
+        adapter.build(listOf(p)) shouldNotContain "L1  -"
+    }
+
+    @Test
     fun truncatesToMaxLength() {
         val p = Paper().apply {
             authors = "Pan P."
