@@ -40,8 +40,6 @@ plugins {
 extra["spring.cloudVersion"] = libs.versions.springCloud.get()
 extra["kotlin-coroutines.version"] = libs.versions.coroutines.get()
 
-val testModuleDirs = setOf("common/common-test", "common/common-persistence-jooq-test")
-val testPackages = testModuleDirs.map { "$it/**/*" }
 val generatedPackages: Set<String> = setOf(
     "**/ch/difty/scipamato/core/db/**",
     "**/ch/difty/scipamato/core/pubmed/api/**",
@@ -69,7 +67,7 @@ sonarqube {
         property("sonar.projectKey", "jococo-ch_${project.name}")
         property("sonar.organization", "jococo-ch")
         property("sonar.exclusions", "**/ch/difty/scipamato/publ/web/themes/markup/html/publ/**/*,$genPkg")
-        property("sonar.coverage.exclusions", (generatedPackages + testPackages).joinToString(","))
+        property("sonar.coverage.exclusions", genPkg)
     }
 }
 
