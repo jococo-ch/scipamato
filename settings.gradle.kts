@@ -29,11 +29,12 @@ dependencyResolutionManagement {
 }
 
 gradle.beforeProject {
+    if (path !in setOf(scipamatoCore("persistence-jooq"), scipamatoPublic("persistence-jooq"))) return@beforeProject
     buildscript {
         dependencies {
             constraints {
                 classpath("tools.jackson.core:jackson-core") {
-                    version{ strictly("3.1.7") }
+                    version{ strictly("3.1.9") }
                     because(
                         "PINNED - com.optravis.jooq.gradle:jooq-gradle 3.1.4 - tools.jackson.core:... 3.1.5 -> 3.1.7"
                     )
