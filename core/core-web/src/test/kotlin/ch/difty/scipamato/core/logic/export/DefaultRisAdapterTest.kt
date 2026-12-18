@@ -353,6 +353,13 @@ internal class DefaultRisAdapterTest {
     }
 
     @Test
+    fun withoutPmId_doesNotBuildL2() {
+        val p = paper.apply { pmId = null }
+
+        adapter.build(listOf(p)) shouldNotContain "L2  -"
+    }
+
+    @Test
     fun truncatesToMaxLength() {
         val p = Paper().apply {
             authors = "Pan P."
