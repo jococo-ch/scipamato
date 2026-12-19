@@ -514,7 +514,11 @@ abstract class ResultPanel protected constructor(
     }
 
     private fun addExportReviewCsvAjax() {
-        val csvBuilder = ReviewCsvAdapter(reviewReportHeaderFields(""))
+        val csvBuilder = ReviewCsvAdapter(
+            reviewReportHeaderFields("").copy(
+                resultEffectEstimateLabel = getLabelResourceFor(PaperFields.RESULT_EFFECT_ESTIMATE.fieldName),
+            )
+        )
         csvDownload = object : AjaxCsvDownload(true) {
             private val serialVersionUID: Long = 1L
             override fun onRequest() {
