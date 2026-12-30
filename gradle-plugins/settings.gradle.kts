@@ -8,7 +8,7 @@ pluginManagement {
 }
 
 plugins {
-    id("org.ajoberstar.reckon.settings") version "2.0.0"
+    id("org.ajoberstar.reckon.settings") version "2.1.0"
 }
 
 configure<ReckonExtension> {
